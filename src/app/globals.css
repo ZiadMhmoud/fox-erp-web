@@ -1,0 +1,242 @@
+@import "tailwindcss";
+
+/* ══════════ Design tokens: أسود سينمائي + أخضر ليموني حاد (هوية Fox الجديدة) ══════════ */
+:root {
+  --bg: #070707;
+  --bg-2: #0d0d0d;
+  --surface: #111111;
+  --surface-2: #171717;
+  --line: rgb(255 255 255 / 0.1);
+  --line-2: rgb(255 255 255 / 0.2);
+  --fg: #f4f3ee;
+  --muted: #9d9d95;
+  --faint: #62625c;
+  --accent: #ff7a1a;
+  --accent-2: #f0c24b;
+  --on-accent: #2a1608;
+  --violet: #ff9a3d;
+  --ok: #f0c24b;
+  --err: #ff5470;
+  --radius: 10px;
+
+  /* View Transitions: نسخة من MOTION.dur في src/lib/motion.js (أقل من 360ms) */
+  --m-vt-exit: 150ms;
+  --m-vt-enter: 320ms;
+}
+
+/* ══════════ الثيم الفاتح (الأساسي): أبيض بتدرّج برتقالي خفيف. الألوان معدّلة لتباين 4.5:1 على الأقل للنص ══════════ */
+html[data-theme="light"] {
+  --bg: #fffdfa;
+  --bg-2: #fff3e8;
+  --surface: #ffffff;
+  --surface-2: #fff8f1;
+  --line: rgb(42 22 8 / 0.1);
+  --line-2: rgb(42 22 8 / 0.2);
+  --fg: #2a1608;
+  --muted: #6b4a33;
+  --faint: #7d5f48;
+  --accent: #c2410c;
+  --accent-2: #8f6500;
+  --on-accent: #ffffff;
+  --ok: #8f6500;
+  --violet: #c2410c;
+  color-scheme: light;
+}
+html[data-theme="light"] body { background: linear-gradient(180deg, #fffdfa 0%, #fff1e4 100%) fixed; }
+/* انتقال ناعم عند تبديل الثيم (بيتحط كلاس مؤقت من ThemeToggle) */
+html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after { transition: background-color .4s, color .4s, border-color .4s, fill .4s, stroke .4s !important; }
+html[data-theme="light"] .theme-moon, html:not([data-theme="light"]) .theme-sun { display: none; }
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-on-accent: var(--on-accent);
+  --color-violet: var(--violet);
+  --color-ok: var(--ok);
+  --color-err: var(--err);
+  --font-sans: var(--font-arabic), system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+}
+
+html { background: var(--bg); color-scheme: dark; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-arabic), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--accent); color: var(--on-accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; transition: outline-offset .2s ease, outline-color .2s ease; }
+
+/* ══════════ Primitives ══════════ */
+.container-x { width: 100%; max-width: 1360px; margin-inline: auto; padding-inline: 20px; }
+@media (min-width: 768px) { .container-x { padding-inline: 40px; } }
+
+/* زر بـ fill sweep (transform فقط): الخلفية بتطلع من تحت عند الـ hover */
+.btn {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 16px 30px; border-radius: 999px; font-weight: 600; font-size: 15px; white-space: nowrap;
+  transition: color .35s, border-color .35s, transform .22s cubic-bezier(.16, 1, .3, 1), box-shadow .22s ease; will-change: transform;
+}
+.btn::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  transform: translateY(101%); transition: transform .45s cubic-bezier(.7, 0, .2, 1);
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0) scale(0.98); }
+.btn:hover::before { transform: translateY(0); }
+.btn svg { transition: transform .35s; }
+.btn:hover svg { transform: translateX(-4px); }
+[dir="ltr"] .btn:hover svg { transform: translateX(4px); }
+.btn-primary { color: var(--on-accent); background: var(--accent); }
+.btn-primary:hover { box-shadow: 0 10px 28px -8px color-mix(in srgb, var(--accent) 55%, transparent); }
+.btn-primary::before { background: var(--fg); }
+.btn-primary:hover { color: var(--bg); }
+.btn-ghost { color: var(--fg); border: 1px solid var(--line-2); }
+.btn-ghost::before { background: var(--accent); }
+.btn-ghost:hover { color: var(--on-accent); border-color: var(--accent); }
+.btn-sm { padding: 10px 20px; font-size: 14px; }
+
+/* Micro-interaction: Animated underline & slide on links (RTL-aware) */
+.link-hover {
+  position: relative; display: inline-flex; align-items: center; gap: 6px;
+  transition: color .25s ease;
+}
+.link-hover::after {
+  content: ""; position: absolute; inset-inline: 0; bottom: -2px; height: 1.5px;
+  background-color: var(--accent-2); transform: scaleX(0); transform-origin: right;
+  transition: transform .3s cubic-bezier(.16, 1, .3, 1);
+}
+[dir="ltr"] .link-hover::after { transform-origin: left; }
+.link-hover:hover::after { transform: scaleX(1); transform-origin: left; }
+[dir="ltr"] .link-hover:hover::after { transform-origin: right; }
+.link-hover svg { transition: transform .25s cubic-bezier(.16, 1, .3, 1); }
+.link-hover:hover svg { transform: translateX(-4px); }
+[dir="ltr"] .link-hover:hover svg { transform: translateX(4px); }
+
+.card { position: relative; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+  font-size: 13px; font-weight: 500; color: var(--muted); border: 1px solid var(--line-2);
+}
+.eyebrow { font-family: var(--font-mono), monospace; color: var(--accent-2); font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
+.field {
+  width: 100%; padding: 15px 16px; border-radius: 10px; font-size: 15px; color: var(--fg);
+  background: transparent; border: 1px solid var(--line-2); transition: border-color .2s, background-color .2s;
+}
+.field::placeholder { color: var(--faint); }
+.field:focus { outline: none; border-color: var(--accent); background: color-mix(in srgb, var(--fg) 4%, transparent); }
+.field[aria-invalid="true"] { border-color: var(--err); }
+
+/* ══════════ خلفيات ══════════ */
+.grid-bg {
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 20%, transparent 75%);
+}
+.fb { transform-box: fill-box; transform-origin: center; }
+.blob { position: absolute; border-radius: 50%; pointer-events: none; will-change: transform; }
+
+/* حد متحرك للباقة المميزة (conic-gradient بيلف ببطء على الـ GPU) */
+.conic-spin {
+  animation: conic-spin 8s linear infinite;
+  will-change: transform;
+}
+@keyframes conic-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* لمعان يتبع المؤشر داخل TiltCard (--mx/--my من JS) */
+.spot::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgb(255 122 26 / .12), transparent 60%);
+}
+.spot:hover::after { opacity: 1; }
+
+.skel { position: relative; overflow: hidden; border-radius: 10px; background: color-mix(in srgb, var(--fg) 8%, transparent); }
+.skel::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--fg) 10%, transparent), transparent); animation: shimmer 1.3s infinite; }
+@keyframes shimmer { to { transform: translateX(100%); } }
+
+/* ══════════ Motion: الإخفاء الافتراضي (بدون flash ولا CLS) ══════════
+   بيشتغل فقط لو JS شغّال (class "js") ولسه GSAP ما استلم العنصر. الـ failsafe بيظهره بسرعة بعد 1.2s
+   data-m-ready بيتحط من useMotion. */
+html.js [data-m]:not([data-m-ready]),
+html.js [data-m-kids]:not([data-m-ready]) > * { opacity: 0; animation: m-failsafe 0s linear 1.2s forwards; }
+@keyframes m-failsafe { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  html.js [data-m]:not([data-m-ready]), html.js [data-m-kids]:not([data-m-ready]) > * { opacity: 1; animation: none; }
+  .conic-spin, .skel::after { animation: none; }
+}
+
+/* كلمات مميّزة جوا ScrubText: --hl (0 → 1) بيتحرّك مع الـ scrub. من غير تقسيم (reduced-motion) تفضل accent ثابتة. */
+[data-hl] { color: var(--accent); }
+[data-hl] > * { color: color-mix(in srgb, var(--accent) calc(var(--hl, 0) * 100%), var(--fg)); }
+
+/* لوحة الإدارة: نسخة الـ skeleton فوق المحتوى (SkelSwap بيبهّتها بـ GSAP). مع reduce مش بتظهر أصلًا */
+@media (prefers-reduced-motion: reduce) { .m-skel-out { display: none; } }
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* ══════════ Preloader ══════════ */
+.preloader { position: fixed; inset: 0; z-index: 200; display: none; background: var(--bg); pointer-events: none; }
+html[data-pre="busy"] .preloader { display: grid; animation: pre-failsafe 0s linear 2s forwards; }
+@keyframes pre-failsafe { to { visibility: hidden; opacity: 0; } }
+
+/* ══════════ Cursor مخصص (ماوس فقط) ══════════ */
+.cursor { position: fixed; top: 0; left: 0; z-index: 150; pointer-events: none; mix-blend-mode: difference; will-change: transform; display: none; }
+html.has-cursor .cursor { display: block; }
+.cursor-dot { width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff; }
+.cursor-ring { width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; border: 1px solid #fff; }
+
+/* Header */
+.m-header { transition: background-color .35s, border-color .35s, backdrop-filter .35s; border-bottom: 1px solid transparent; }
+.m-header[data-scrolled] { background-color: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(16px) saturate(1.3); border-bottom-color: var(--line); }
+.m-header .m-bar { transition: height .35s; }
+.m-header[data-scrolled] .m-bar { height: 64px; }
+
+/* قائمة ملء الشاشة */
+.menu-overlay { position: fixed; inset: 0; z-index: 55; visibility: hidden; background: var(--bg-2); clip-path: inset(0 0 100% 0); }
+.mask-line { overflow: hidden; display: block; }
+
+/* Marquee */
+.marquee { display: flex; overflow: hidden; white-space: nowrap; user-select: none; }
+.marquee-track { display: flex; flex: none; align-items: center; will-change: transform; }
+
+/* ══════════ View Transitions (انتقال بين الصفحات) ══════════
+   القديمة بتصغر وتبهت للخلف، والجديدة بتنكشف بستارة clip-path بسرعة فائقة (< 350ms). */
+::view-transition { pointer-events: none; background: var(--bg); }
+::view-transition-old(.m-page) { animation: var(--m-vt-exit) cubic-bezier(.4, 0, 1, 1) both m-away; }
+::view-transition-new(.m-page) { animation: var(--m-vt-enter) cubic-bezier(.16, 1, .3, 1) both m-curtain; z-index: 2; }
+::view-transition-old(.m-ui) { animation: 90ms ease-in both m-fade reverse; }
+::view-transition-new(.m-ui) { animation: 180ms ease-out both m-fade; }
+@keyframes m-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes m-away { to { opacity: 0; transform: scale(.97) translateY(-2vh); } }
+@keyframes m-curtain { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+
+/* الهيدر ثابت أثناء الانتقال (مرجع بصري للمستخدم) */
+::view-transition-group(site-header) { animation: none; z-index: 100; }
+::view-transition-old(site-header) { display: none; }
+::view-transition-new(site-header) { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*), ::view-transition-new(*), ::view-transition-group(*) { animation-duration: 0s !important; animation-delay: 0s !important; }
+}
+
+/* scrollbar */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 6px; border: 2px solid var(--bg); }

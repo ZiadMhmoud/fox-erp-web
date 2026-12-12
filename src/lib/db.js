@@ -1,0 +1,43 @@
+import mongoose from 'mongoose';
+
+// استعلامات "parameterized": أي filter فيه operators جاية من المستخدم ({"$ne":null}) بيتحوّل لمقارنة قيمة عادية ($eq).
+// الـ operators الداخلية المقصودة لازم تتلف بـ mongoose.trusted().
+mongoose.set('sanitizeFilter', true);
+mongoose.set('strictQuery', true);
+
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/fox_erp';
+
+/**
+ * كاش عام لاتصال Mongoose في بيئة التطوير والـ Serverless لمنع تكرار الاتصالات
+ */
+let cached = global.mongoose;
+
+if (!cached) {
+  cached = global.mongoose = { conn: null, promise: null };
+}
+
+export async function connectDB() {
+  if (cached.conn) {
+    return cached.conn;
+  }
+
+  if (!cached.promise) {
+    const opts = {
+      bufferCommands: false,
+      serverSelectionTimeoutMS: 3000, // مهلة 3 ثوانٍ حتى لا يعلق الطلب لو تعذر الاتصال بـ MongoDB
+    };
+
+    cached.promise = mongoose.connect(MONGODB_URI, opts).then((mongooseInstance) => {
+      return mongooseInstance;
+    });
+  }
+
+  try {
+    cached.conn = await cached.promise;
+    return cached.conn;
+  } catch (e) {
+    cached.promise = null;
+    console.warn('⚠️ [MongoDB] تعذر الاتصال بقاعدة بيانات MongoDB عبر Mongoose:', e.message);
+    return null;
+  }
+}
