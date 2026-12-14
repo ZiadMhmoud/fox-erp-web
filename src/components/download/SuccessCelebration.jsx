@@ -55,11 +55,12 @@ export default function SuccessCelebration({ platform = 'Windows' }) {
       .then((r) => r.json())
       .then((j) => {
         if (!j.ok) return setDl({ state: 'error', msg: j.error || 'التحميل مش متاح دلوقتي' });
-        const f = document.createElement('iframe');
-        f.hidden = true;
-        f.src = url;
-        document.body.appendChild(f);
-        setTimeout(() => f.remove(), 60000);
+        // رابط عادي بدل iframe: الـ CSP (frame-src 'self') كانت هتمنع التحويل لرابط تخزين خارجي
+        const a = document.createElement('a');
+        a.href = url;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
         setDl({ state: 'ok', url });
       })
       .catch(() => setDl({ state: 'error', msg: 'مفيش اتصال بالسيرفر' }));

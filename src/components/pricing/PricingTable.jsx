@@ -129,11 +129,11 @@ export default function PricingTable({ plans = PLANS }) {
     try {
       const j = await fetch(`${url}&check=1`).then((r) => r.json());
       if (!j.ok) return setDl({ busy: false, msg: j.error || 'التحميل مش متاح دلوقتي' });
-      const f = document.createElement('iframe');
-      f.hidden = true;
-      f.src = url;
-      document.body.appendChild(f);
-      setTimeout(() => f.remove(), 60000);
+      const a = document.createElement('a'); // رابط عادي بدل iframe: الـ CSP كانت هتمنع التحويل لرابط تخزين خارجي
+      a.href = url;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
       setDl({ busy: false, msg: 'بدأ التنزيل، شوف مجلد التنزيلات.' });
     } catch {
       setDl({ busy: false, msg: 'مفيش اتصال بالسيرفر' });
