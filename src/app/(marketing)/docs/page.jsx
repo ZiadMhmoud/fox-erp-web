@@ -104,7 +104,7 @@ export default async function DocsPage() {
                     steps={d.steps}
                     out={d.out}
                     title={d.short}
-                    device={i % 2 ? 'linux' : 'mac'}
+                    device="mac"
                     className="self-start xl:sticky xl:top-28"
                   />
                 )}
