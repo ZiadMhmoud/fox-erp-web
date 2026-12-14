@@ -36,6 +36,9 @@ export async function checkOtp(email, code) {
   return { ok: false, reason: 'wrong', left: MAX_ATTEMPTS - doc.attempts };
 }
 
+// لو الإرسال فشل: بنمسح الكود عشان العميل يعيد المحاولة فورًا بدل ما يستنى 30 ثانية على كود ما وصلوش.
+export const dropOtp = (email) => Otp.deleteOne({ email }).catch(() => {});
+
 // المتبقي (بالثواني) قبل ما يتفتح زرار إعادة الإرسال، عشان refresh ما يفتحوش بدري
 export async function resendWait(email) {
   const o = await Otp.findOne({ email }).lean();

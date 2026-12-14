@@ -4,7 +4,7 @@ import { connectDB } from '@/lib/db';
 import { setPending, safeNext } from '@/lib/jwt';
 import { hashPassword } from '@/lib/password';
 import { signUpSchema, parse } from '@/lib/schemas';
-import { issueOtp } from '@/lib/otp';
+import { issueOtp, dropOtp } from '@/lib/otp';
 import { sendOtpEmail, mailConfigured } from '@/lib/mail';
 import { rateLimit, clientIp } from '@/lib/rate';
 import User from '@/models/User';
@@ -45,7 +45,8 @@ export async function POST(req) {
     try {
       dev = (await sendOtpEmail(email, name, otp.code)).dev === true;
     } catch (e) {
-      console.error('[mail] فشل إرسال الكود:', e.message);
+      console.error('[mail] فشل إرسال الكود:', e.code, e.responseCode, e.message);
+      await dropOtp(email);
       return fail('ما قدرناش نبعت الكود على الإيميل. تأكد من البريد وحاول تاني.', 502);
     }
   }

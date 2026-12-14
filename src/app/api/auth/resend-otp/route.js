@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { sameOrigin } from '@/lib/origin';
 import { connectDB } from '@/lib/db';
 import { getPending } from '@/lib/jwt';
-import { issueOtp } from '@/lib/otp';
+import { issueOtp, dropOtp } from '@/lib/otp';
 import { sendOtpEmail } from '@/lib/mail';
 import { rateLimit, clientIp } from '@/lib/rate';
 import User from '@/models/User';
@@ -29,7 +29,8 @@ export async function POST(req) {
   try {
     await sendOtpEmail(pending.email, user.name, otp.code);
   } catch (e) {
-    console.error('[mail] فشل إرسال الكود:', e.message);
+    console.error('[mail] فشل إرسال الكود:', e.code, e.responseCode, e.message);
+    await dropOtp(pending.email);
     return fail('ما قدرناش نبعت الكود على الإيميل. حاول تاني.', 502);
   }
   return NextResponse.json({ ok: true, retryAfter: otp.retryAfter });

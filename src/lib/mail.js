@@ -12,6 +12,10 @@ const getTransport = () => {
     port,
     secure: port === 465,
     auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+    // مهل قصيرة: الافتراضي دقيقتين وVercel بيقتل الدالة قبلها، فالعميل مايستلمش كود ولا رسالة خطأ
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
+    socketTimeout: 12000,
   }));
 };
 
