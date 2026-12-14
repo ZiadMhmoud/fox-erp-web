@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { connectDB } from '@/lib/db';
 import { cmpVersion, latestRelease } from '@/lib/releases';
 
-// نقطة التحديث لتطبيق ويندوز: GET /api/updates/windows?current=2.4.0
+// نقطة التحديث لتطبيق ويندوز: GET /api/updates/windows?current=1.0.8
 // بترجّع بيانات أحدث إصدار (من غير الملف). تنزيل الملف نفسه من /download بمفتاح الترخيص.
 export async function GET(req) {
   const p = z.string().regex(/^\d+\.\d+\.\d+$/).safeParse(new URL(req.url).searchParams.get('current'));

@@ -22,7 +22,7 @@ export default async function DownloadPage() {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
     name: 'Fox ERP',
-    softwareVersion: '2.4.0',
+    softwareVersion: '1.0.8',
     operatingSystem: 'Windows 10, Windows 11, Ubuntu 20.04+, Linux',
     applicationCategory: 'BusinessApplication',
     applicationSubCategory: 'Point of Sale, Inventory Management, Billing',
@@ -42,7 +42,7 @@ export default async function DownloadPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(downloadSchema).replace(/</g, "\\u003c") }}
       />
-      <PageHero eyebrow="التحميل" title="حمّل Fox لجهازك" text="الإصدار 2.4.0 المستقر. تثبيت في أقل من دقيقة وتحديثات تلقائية." />
+      <PageHero eyebrow="التحميل" title="حمّل Fox لجهازك" text="الإصدار 1.0.8 المستقر. تثبيت في أقل من دقيقة وتحديثات تلقائية." />
       <section className="container-x pb-24">
         <PlatformCards platforms={platforms} />
         <Reveal as="p" className="mt-10 text-center text-[13px] text-faint">

@@ -108,7 +108,7 @@ export default function ReleaseManager({ releases }) {
 
       <section className="card p-6 text-[13px] leading-7 text-muted">
         <h2 className="mb-2 text-[16px] font-semibold text-fg">ربط نظام التحديث بالتطبيق</h2>
-        <p>التطبيق يسأل: <code dir="ltr" className="font-mono">GET /api/updates/windows?current=2.4.0</code> فيرجع <code dir="ltr" className="font-mono">{'{ update, version, notes, mandatory, size, sha256, url }'}</code>.</p>
+        <p>التطبيق يسأل: <code dir="ltr" className="font-mono">GET /api/updates/windows?current=1.0.8</code> فيرجع <code dir="ltr" className="font-mono">{'{ update, version, notes, mandatory, size, sha256, url }'}</code>.</p>
         <p>لتنزيل الملف يبعت نفس طلب GET على <code dir="ltr" className="font-mono">url</code> مع هيدر <code dir="ltr" className="font-mono">x-license-key</code> بمفتاح ترخيصه (لازم يكون ساري)، ثم يتأكد إن SHA-256 للملف يطابق القيمة المرجّعة قبل التثبيت.</p>
       </section>
     </div>

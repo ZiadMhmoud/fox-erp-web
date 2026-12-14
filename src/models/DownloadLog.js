@@ -6,7 +6,7 @@ const DownloadLogSchema = new mongoose.Schema(
     userEmail: { type: String, required: true, lowercase: true, trim: true },
     userName: { type: String, default: '' },
     platform: { type: String, required: true, enum: ['Windows', 'Linux'], index: true },
-    version: { type: String, default: '2.4.0' },
+    version: { type: String, default: '1.0.8' },
     fileName: { type: String, default: '' },
     device: { type: String, enum: ['desktop', 'mobile', 'tablet'], default: 'desktop' },
     os: { type: String, default: '' },

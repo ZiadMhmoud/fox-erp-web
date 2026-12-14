@@ -12,7 +12,7 @@ import Reveal from '@/components/motion/Reveal';
  */
 export default function ReleaseHero({ latest }) {
   const root = useRef(null);
-  const version = latest?.v || '2.4.0';
+  const version = latest?.v || '1.0.8';
   const chars = `v${version}`.split('');
 
   useMotion(

@@ -12,7 +12,7 @@ import { notify } from '@/lib/notify';
 import { latestRelease } from '@/lib/releases';
 import DownloadLog from '@/models/DownloadLog';
 
-const VERSION = '2.4.0';
+const VERSION = '1.0.8';
 const FILES = {
   Windows: { name: `Fox-Setup-${VERSION}-x64.exe`, env: 'DOWNLOAD_URL_WINDOWS' },
   Linux: { name: `Fox-${VERSION}.AppImage`, env: 'DOWNLOAD_URL_LINUX' },
