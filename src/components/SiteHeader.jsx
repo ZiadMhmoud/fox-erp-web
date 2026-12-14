@@ -19,6 +19,11 @@ export default function SiteHeader() {
   const [open, setOpen] = useState(false);
   const me = useMe();
   const home = me?.role === 'admin' ? '/admin' : '/profile';
+  // تنقّل كامل بعد الخروج: يمسح الـ Router Cache وحالة useMe
+  const signOut = async () => {
+    await fetch('/api/auth/sign-out', { method: 'POST' }).catch(() => {});
+    window.location.href = '/';
+  };
 
   useMotion(
     (c) => {
@@ -141,6 +146,11 @@ export default function SiteHeader() {
             <Link href={me ? home : '/sign-in'} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)} className="text-fg underline-offset-4 hover:underline">
               {me ? `حسابي (${me.name})` : 'تسجيل الدخول'}
             </Link>
+            {me && (
+              <button type="button" tabIndex={open ? 0 : -1} onClick={signOut} className="text-fg underline-offset-4 hover:underline">
+                تسجيل الخروج
+              </button>
+            )}
           </div>
         </div>
       </div>
