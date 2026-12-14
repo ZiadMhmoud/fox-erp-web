@@ -90,17 +90,27 @@ body {
   min-height: 52px; padding: 14px 28px; border-radius: 14px;
   font-weight: 700; font-size: 16px; line-height: 1.2; white-space: nowrap; text-align: center;
   box-shadow: 0 4px 0 var(--edge);
-  transition: transform .08s ease, box-shadow .08s ease;
+  transition: transform .18s cubic-bezier(.34, 1.56, .64, 1), box-shadow .18s cubic-bezier(.34, 1.56, .64, 1);
   touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none;
 }
 /* الركن المطوي (بصمة): مثلث صغير في أول الزر */
 .btn::after {
   content: ""; position: absolute; top: 0; inset-inline-start: 0; width: 16px; height: 16px;
   border-start-start-radius: 14px; pointer-events: none;
+  transition: width .22s cubic-bezier(.34, 1.56, .64, 1), height .22s cubic-bezier(.34, 1.56, .64, 1);
   background: linear-gradient(to bottom right, rgb(0 0 0 / 0.22) 50%, transparent 50%);
 }
 [dir="rtl"] .btn::after { background: linear-gradient(to bottom left, rgb(0 0 0 / 0.22) 50%, transparent 50%); }
+.btn svg { transition: transform .22s cubic-bezier(.34, 1.56, .64, 1); }
+/* hover للماوس بس (الموبايل ما بيتأثرش): الزر بيطلع على حافته والركن بينفتح زي ودن الثعلب، والسهم بيتحرك ناحية الاتجاه. من غير glow ولا تغيير لون */
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { transform: translateY(-3px); box-shadow: 0 7px 0 var(--edge); }
+  .btn:hover::after { width: 30px; height: 30px; }
+  .btn:hover svg { transform: translateX(-5px); }
+  [dir="ltr"] .btn:hover svg { transform: translateX(5px); }
+}
 .btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--edge); }
+.btn:active::after { width: 16px; height: 16px; }
 .btn[disabled], .btn[aria-disabled="true"] { opacity: .55; pointer-events: none; }
 .btn-primary { color: var(--on-accent); background: var(--accent); }
 .btn-ghost { --edge: var(--line-2); color: var(--fg); background: var(--surface); border: 2px solid var(--line-2); box-shadow: 0 4px 0 var(--edge); }
