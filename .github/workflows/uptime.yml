@@ -1,5 +1,5 @@
-# مراقبة الموقع: كل 5 دقايق بيفحص /api/health. لو وقع بيبعت واتساب مرة واحدة (مش كل 5 دقايق)، ولما يرجع بيبعت "رجع".
-# الأسرار (Settings > Secrets and variables > Actions): SITE_URL, WHATSAPP_TOKEN, WHATSAPP_PHONE_ID, WHATSAPP_TO (+ اختياري WHATSAPP_TEMPLATE).
+# مراقبة الموقع: كل 5 دقايق بيفحص /api/health. لو وقع بيبعت تليجرام مرة واحدة (مش كل 5 دقايق)، ولما يرجع بيبعت "رجع".
+# الأسرار (Settings > Secrets and variables > Actions): SITE_URL, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
 # shortcut: GitHub cron مش مضمون الدقة (ممكن يتأخر دقايق وقت الزحمة)، وبيتعطّل لو الريبو ما اتلمسش 60 يوم. للدقة العالية استخدم UptimeRobot مع ده.
 name: uptime
 on:
@@ -29,23 +29,16 @@ jobs:
         run: |
           c=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/${{ github.repository }}/actions/workflows/uptime.yml/runs?status=completed&per_page=1" | grep -o '"conclusion": *"[a-z_]*"' | head -1 | grep -o '[a-z_]*"$' | tr -d '"')
           echo "conclusion=${c:-success}" >> "$GITHUB_OUTPUT"
-      - name: واتساب عند السقوط أو الرجوع
+      - name: تليجرام عند السقوط أو الرجوع
         if: (steps.probe.outputs.up == 'false' && steps.prev.outputs.conclusion == 'success') || (steps.probe.outputs.up == 'true' && steps.prev.outputs.conclusion == 'failure')
         env:
           UP: ${{ steps.probe.outputs.up }}
-          TOKEN: ${{ secrets.WHATSAPP_TOKEN }}
-          PHONE_ID: ${{ secrets.WHATSAPP_PHONE_ID }}
-          TO: ${{ secrets.WHATSAPP_TO }}
-          TPL: ${{ secrets.WHATSAPP_TEMPLATE }}
+          BOT: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
           SITE_URL: ${{ secrets.SITE_URL }}
         run: |
           if [ "$UP" = "true" ]; then msg="Fox ERP رجع يشتغل: $SITE_URL"; else msg="تنبيه: موقع Fox ERP واقع أو قاعدة البيانات مش متصلة: $SITE_URL"; fi
-          if [ -n "$TPL" ]; then
-            body=$(printf '{"messaging_product":"whatsapp","to":"%s","type":"template","template":{"name":"%s","language":{"code":"ar"},"components":[{"type":"body","parameters":[{"type":"text","text":"Uptime"},{"type":"text","text":"-"},{"type":"text","text":"%s"}]}]}}' "$TO" "$TPL" "$msg")
-          else
-            body=$(printf '{"messaging_product":"whatsapp","to":"%s","type":"text","text":{"body":"%s"}}' "$TO" "$msg")
-          fi
-          curl -fsS -X POST "https://graph.facebook.com/v23.0/$PHONE_ID/messages" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d "$body"
+          curl -fsS -m 20 "https://api.telegram.org/bot$BOT/sendMessage" --data-urlencode "chat_id=$CHAT" --data-urlencode "text=$msg"
       - name: فشل الـ job لو الموقع واقع (عشان يتسجّل كحالة)
         if: steps.probe.outputs.up == 'false'
         run: exit 1
