@@ -42,6 +42,15 @@ export function proxy(request) {
   const user = verifyJwtPayload(token);
   const isAuthenticated = !!user;
 
+  // مسار التنزيل: من غير جلسة صالحة مفيش وصول. ?check=1 (فحص الواجهة) بياخد 401 JSON، والباقي redirect لتسجيل الدخول.
+  if (pathname === '/api/download' && !isAuthenticated) {
+    if (request.nextUrl.searchParams.get('check') === '1') return NextResponse.json({ ok: false, needLogin: true, error: 'سجّل دخولك الأول' }, { status: 401 });
+    const signInUrl = new URL('/sign-in', request.url);
+    signInUrl.searchParams.set('next', `/download/success?platform=${request.nextUrl.searchParams.get('platform') === 'Linux' ? 'Linux' : 'Windows'}`);
+    signInUrl.searchParams.set('reason', 'need-login');
+    return NextResponse.redirect(signInUrl);
+  }
+
   // 1) فحص المسارات المحمية: لو مش مسجل دخول يتم توجيهه لصفحة الدخول
   const isProtected = PROTECTED_PREFIXES.some((prefix) =>
     pathname.startsWith(prefix),
@@ -70,6 +79,7 @@ export function proxy(request) {
 // الـ Matcher لتطبيق الـ Middleware على الصفحات فقط واستبعاد الملفات الثابتة والـ APIs
 export const config = {
   matcher: [
+    '/api/download',
     '/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
   ],
 };
