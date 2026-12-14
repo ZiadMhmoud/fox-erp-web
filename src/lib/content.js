@@ -35,7 +35,7 @@ export const PLANS = [
 export const EXTRA_DEVICE = { name: 'جهاز إضافي', month: 100, year: 900, life: 2000 };
 
 export const PLATFORMS = [
-  { icon: 'windows', name: 'Windows', meta: 'Windows 10 / 11 · 64-bit', file: 'Fox-Setup-1.0.8-x64.exe', size: '96 MB', ready: true },
+  { icon: 'windows', name: 'Windows', meta: 'Windows 10 / 11 · 64-bit', file: 'Fox-Setup-1.0.9-x64.exe', size: '279 MB', ready: true },
   { icon: 'linux', name: 'Linux', meta: 'Ubuntu 20.04+ · AppImage', file: 'Fox-1.0.8.AppImage', size: '112 MB', ready: true },
   { icon: 'phone', name: 'الموبايل', meta: 'Android و iOS · تطبيق رفيق', file: 'قريبًا', size: '', ready: false },
 ];

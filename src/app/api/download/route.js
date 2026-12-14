@@ -13,8 +13,9 @@ import { latestRelease } from '@/lib/releases';
 import DownloadLog from '@/models/DownloadLog';
 
 const VERSION = '1.0.8';
+const WIN_VERSION = '1.0.9'; // ويندوز اتحدّث قبل لينكس
 const FILES = {
-  Windows: { name: `Fox-Setup-${VERSION}-x64.exe`, env: 'DOWNLOAD_URL_WINDOWS' },
+  Windows: { name: `Fox-Setup-${WIN_VERSION}-x64.exe`, env: 'DOWNLOAD_URL_WINDOWS' },
   Linux: { name: `Fox-${VERSION}.AppImage`, env: 'DOWNLOAD_URL_LINUX' },
 };
 const DIR = path.join(process.cwd(), 'private-downloads'); // برّه public عشان ما يتحمّلش من غير تسجيل دخول
@@ -60,7 +61,7 @@ export async function GET(req) {
   if (!rl.ok) return json({ ok: false, error: 'طلبات تحميل كتير، حاول بعد شوية', retryAfter: rl.retryAfter }, 429);
 
   // ويندوز: لو الأدمن رفع إصدار من لوحة الإدارة بيتسلّم هو (أحدث إصدار مفعّل). غير كده الملف الثابت.
-  let version = VERSION;
+  let version = platform === 'Windows' ? WIN_VERSION : VERSION;
   if (platform === 'Windows' && (await connectDB())) {
     const rel = await latestRelease('Windows');
     if (rel) {
