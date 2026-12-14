@@ -7,6 +7,7 @@ import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
 import { MOTION, MQ, inlineSign, fmt } from '@/lib/motion';
 import { PLANS, EXTRA_DEVICE, CONTACT } from '@/lib/content';
 import Icon from '@/components/ui/Icon';
+import useMe from '@/components/auth/useMe';
 import Magnetic from '@/components/motion/Magnetic';
 
 gsap.registerPlugin(DrawSVGPlugin);
@@ -118,6 +119,26 @@ export default function PricingTable({ plans = PLANS }) {
   const barsRef = useRef(null);
   const [idx, setIdx] = useState(1);
   const c = CYCLES[idx];
+  const me = useMe();
+  const [dl, setDl] = useState({ busy: false, msg: '' });
+
+  // مسجّل دخول: التنزيل يبدأ من نفس الصفحة (فحص توافر الملف ثم iframe مخفي، زي صفحة النجاح). التسجيل والحماية في /api/download.
+  const startDownload = async () => {
+    setDl({ busy: true, msg: '' });
+    const url = '/api/download?platform=Windows';
+    try {
+      const j = await fetch(`${url}&check=1`).then((r) => r.json());
+      if (!j.ok) return setDl({ busy: false, msg: j.error || 'التحميل مش متاح دلوقتي' });
+      const f = document.createElement('iframe');
+      f.hidden = true;
+      f.src = url;
+      document.body.appendChild(f);
+      setTimeout(() => f.remove(), 60000);
+      setDl({ busy: false, msg: 'بدأ التنزيل، شوف مجلد التنزيلات.' });
+    } catch {
+      setDl({ busy: false, msg: 'مفيش اتصال بالسيرفر' });
+    }
+  };
 
   // الباقة الأساسية للمقارنة
   const targetPlan = plans[0] || PLANS[0];
@@ -389,11 +410,18 @@ export default function PricingTable({ plans = PLANS }) {
 
               <div className="mt-auto pt-9">
                 <Magnetic className="w-full">
-                  {/* مسجّل دخول: يبدأ التنزيل. غير مسجّل: بيتحوّل للدخول وبيرجع هنا بعدها (الحماية في proxy و requireUser) */}
-                  <Link href="/download/success?platform=Windows" className="btn btn-primary w-full">
-                    ابدأ تجربتك المجانية
-                  </Link>
+                  {me ? (
+                    <button type="button" onClick={startDownload} disabled={dl.busy} className="btn btn-primary w-full">
+                      {dl.busy ? 'جاري التحضير...' : 'ابدأ تجربتك المجانية'}
+                    </button>
+                  ) : (
+                    // غير مسجّل: بيتحوّل للدخول وبيرجع للتنزيل بعدها (الحماية في proxy و requireUser)
+                    <Link href="/download/success?platform=Windows" className="btn btn-primary w-full">
+                      ابدأ تجربتك المجانية
+                    </Link>
+                  )}
                 </Magnetic>
+                {dl.msg && <p role="status" className="mt-3 text-center text-[13px] text-muted">{dl.msg}</p>}
               </div>
             </div>
 
