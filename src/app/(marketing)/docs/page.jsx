@@ -82,7 +82,7 @@ export default async function DocsPage() {
                   <div className="mt-6 space-y-5">
                     {d.pain && (
                       <Reveal className="border-s-2 border-accent ps-4">
-                        <span className="mb-1 block font-mono text-[11px] uppercase tracking-[.14em] text-accent">الوجع</span>
+                        <span className="mb-1 block font-mono text-[11px] uppercase tracking-[.14em] text-accent">المشكلة</span>
                         <SplitHeading as="p" by="lines" className="text-[18px] font-medium leading-8 text-fg">
                           {d.pain}
                         </SplitHeading>
