@@ -28,8 +28,10 @@ export async function POST(req) {
   if (!(await connectDB())) return fail('الخدمة مش متاحة دلوقتي، حاول بعد شوية', 503);
 
   const user = await User.findOne({ email }).select('+passwordHash');
-  const ok = await verifyPassword(password, user?.passwordHash);
-  if (!user || !ok) return fail('البريد أو كلمة المرور غير صحيحة', 401);
+  const ok = await verifyPassword(password, user?.passwordHash); // بيتنفذ حتى لو المستخدم مش موجود: نفس زمن الرد
+  // shortcut: رسالة "مش موجود" بتكشف إن الإيميل مسجّل أو لا (user enumeration). مقبول هنا بطلب صاحب المشروع، والـ rate limit فوق بيحدّ التخمين.
+  if (!user) return fail('الحساب ده مش موجود، أنشئ حساب جديد', 404, { noAccount: true });
+  if (!ok) return fail('البريد أو كلمة المرور غير صحيحة', 401);
 
   const next = safeNext(b?.next);
 
