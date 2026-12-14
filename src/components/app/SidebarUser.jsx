@@ -24,7 +24,7 @@ export default async function SidebarUser() {
       <span className="min-w-0">
         <span className="block truncate text-[14px] font-semibold">{u.name}</span>
         <span className="block truncate text-[12px] text-muted" dir="ltr">{u.email}</span>
-        <span className="mt-0.5 block text-[11px] font-medium text-accent-2">{admin ? 'مدير النظام' : 'حساب عميل'}</span>
+        {admin && <span className="mt-0.5 block text-[11px] font-medium text-accent-2">مدير النظام</span>}
       </span>
     </div>
   );
