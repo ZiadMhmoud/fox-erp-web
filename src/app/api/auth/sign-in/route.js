@@ -3,7 +3,7 @@ import { sameOrigin } from '@/lib/origin';
 import { connectDB } from '@/lib/db';
 import { setSession, setPending, safeNext, roleFor, ensureSoleAdmin, landingFor, invalidateUser } from '@/lib/jwt';
 import { verifyPassword } from '@/lib/password';
-import { issueOtp } from '@/lib/otp';
+import { issueOtp, dropOtp } from '@/lib/otp';
 import { sendOtpEmail } from '@/lib/mail';
 import { rateLimit, clientIp } from '@/lib/rate';
 import { logLogin } from '@/lib/activity';
@@ -39,7 +39,8 @@ export async function POST(req) {
       try {
         await sendOtpEmail(email, user.name, otp.code);
       } catch (e) {
-        console.error('[mail] فشل إرسال الكود:', e.message);
+        console.error('[mail] فشل إرسال الكود:', e.code, e.responseCode, e.message);
+        await dropOtp(email);
         return fail('ما قدرناش نبعت كود التأكيد على الإيميل. حاول تاني.', 502);
       }
     }
