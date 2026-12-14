@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import Icon from '@/components/ui/Icon';
 import When from './When';
 
@@ -15,6 +16,18 @@ const FILTERS = [
 export default function UsersTable({ users, searchable = false }) {
   const [q, setQ] = useState('');
   const [f, setF] = useState('all');
+  const [busy, setBusy] = useState('');
+  const router = useRouter();
+  const remove = async (u) => {
+    if (!window.confirm(`حذف حساب ${u.name} (${u.email}) نهائيًا مع تراخيصه؟ مفيش تراجع.`)) return;
+    setBusy(u.email);
+    const r = await fetch('/api/admin/users', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: u.email }) })
+      .then((x) => x.json())
+      .catch(() => ({ ok: false, error: 'مفيش اتصال بالسيرفر' }));
+    setBusy('');
+    if (!r.ok) window.alert(r.error || 'حصل خطأ');
+    else router.refresh();
+  };
   const norm = q.trim().toLowerCase();
   const rows = users.filter((u) => {
     if (norm && !`${u.name} ${u.email}`.toLowerCase().includes(norm)) return false;
@@ -42,7 +55,7 @@ export default function UsersTable({ users, searchable = false }) {
         <table className="w-full min-w-[820px] text-start text-[14px]">
           <thead className="text-[12px] text-faint">
             <tr className="border-b border-line">
-              {['المستخدم', 'عرف Fox من', 'انضمّ', 'آخر دخول', 'التنزيلات', 'الخطة'].map((h) => (
+              {['المستخدم', 'عرف Fox من', 'انضمّ', 'آخر دخول', 'التنزيلات', 'الخطة', ''].map((h) => (
                 <th key={h} scope="col" className="px-5 py-3 text-start font-medium">{h}</th>
               ))}
             </tr>
@@ -73,6 +86,13 @@ export default function UsersTable({ users, searchable = false }) {
                 <td className="px-5 py-3.5">
                   <span className="chip">{u.plan}</span>
                   <div className={`mt-1 text-[12px] font-medium ${u.status === 'نشط' ? 'text-ok' : 'text-accent-2'}`}>{u.status}</div>
+                </td>
+                <td className="px-5 py-3.5">
+                  {u.role !== 'admin' && (
+                    <button type="button" disabled={busy === u.email} onClick={() => remove(u)} className="text-[13px] font-medium text-err hover:underline disabled:opacity-50">
+                      {busy === u.email ? 'جاري الحذف...' : 'حذف'}
+                    </button>
+                  )}
                 </td>
               </tr>
             ))}

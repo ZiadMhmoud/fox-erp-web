@@ -29,10 +29,6 @@ export async function sendOtpEmail(to, name, code) {
     return { sent: false, dev: true };
   }
   // تصميم الإيميل: جداول + inline styles بس (Gmail/Outlook بيشيلوا الباقي). الألوان من هوية الموقع (برتقالي #ff7a1a، خلفية فاتحة).
-  const digits = String(code)
-    .split('')
-    .map((d) => `<td style="width:46px;height:58px;text-align:center;vertical-align:middle;background:#fff8f1;border:1px solid #f3d9c3;border-radius:12px;font:700 30px/58px Consolas,'Courier New',monospace;color:#1d1109">${esc(d)}</td><td style="width:8px"></td>`)
-    .join('');
   const html = `<div dir="rtl" style="margin:0;padding:32px 12px;background:#fff3e8;font-family:Tahoma,'Segoe UI',Arial,sans-serif">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">كودك ${esc(code)}، صالح 10 دقايق.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:auto;background:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #f3d9c3">
@@ -45,7 +41,8 @@ export async function sendOtpEmail(to, name, code) {
 <p style="margin:12px 0 0;font-size:15px;line-height:1.9;color:#5a4636">اكتب الكود ده في صفحة التأكيد عشان نفتحلك حسابك ونبدأ التجربة المجانية.</p>
 </td></tr>
 <tr><td align="center" style="padding:28px 32px 8px">
-<table role="presentation" dir="ltr" cellpadding="0" cellspacing="0" style="margin:auto"><tr>${digits}</tr></table>
+<div dir="ltr" style="display:inline-block;padding:14px 22px;background:#fff8f1;border:1px solid #f3d9c3;border-radius:14px;font:700 34px/1.2 Consolas,'Courier New',monospace;letter-spacing:10px;color:#1d1109;user-select:all;-webkit-user-select:all">${esc(code)}</div>
+<div style="margin-top:8px;font-size:12px;color:#8a735f">اضغط ضغطة مطوّلة (أو دبل كليك) على الكود عشان يتحدد كله وتنسخه</div>
 </td></tr>
 <tr><td style="padding:12px 32px 0;text-align:center;font-size:13px;color:#8a735f">الكود صالح <b style="color:#1d1109">10 دقايق</b> ولمرة واحدة.</td></tr>
 <tr><td style="padding:28px 32px 32px;text-align:right">

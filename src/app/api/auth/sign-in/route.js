@@ -5,7 +5,7 @@ import { setSession, setPending, safeNext, roleFor, ensureSoleAdmin, landingFor,
 import { verifyPassword } from '@/lib/password';
 import { issueOtp, dropOtp } from '@/lib/otp';
 import { sendOtpEmail } from '@/lib/mail';
-import { rateLimit, clientIp } from '@/lib/rate';
+import { rateLimit, rateLimitDb, clientIp } from '@/lib/rate';
 import { logLogin } from '@/lib/activity';
 import { signInSchema, parse } from '@/lib/schemas';
 import User from '@/models/User';
@@ -26,6 +26,12 @@ export async function POST(req) {
   if (!rl.ok) return fail('محاولات كتير، حاول بعد شوية', 429, { retryAfter: rl.retryAfter });
 
   if (!(await connectDB())) return fail('الخدمة مش متاحة دلوقتي، حاول بعد شوية', 503);
+
+  // حدود على الـ DB (مشتركة بين كل الـ instances): لكل إيميل (يوقف تخمين موزّع من IPs كتير) ولكل IP (يوقف تجريب إيميلات كتير)
+  const byEmail = await rateLimitDb(`si:e:${email}`, 10, 15 * 60 * 1000);
+  const byIp = await rateLimitDb(`si:ip:${clientIp(req)}`, 30, 15 * 60 * 1000);
+  const lim = byEmail.ok ? byIp : byEmail;
+  if (!lim.ok) return fail('محاولات كتير، حاول بعد شوية', 429, { retryAfter: lim.retryAfter });
 
   const user = await User.findOne({ email }).select('+passwordHash');
   const ok = await verifyPassword(password, user?.passwordHash); // بيتنفذ حتى لو المستخدم مش موجود: نفس زمن الرد

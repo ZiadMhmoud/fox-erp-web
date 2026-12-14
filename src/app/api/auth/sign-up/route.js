@@ -6,7 +6,7 @@ import { hashPassword } from '@/lib/password';
 import { signUpSchema, parse } from '@/lib/schemas';
 import { issueOtp, dropOtp } from '@/lib/otp';
 import { sendOtpEmail, mailConfigured } from '@/lib/mail';
-import { rateLimit, clientIp } from '@/lib/rate';
+import { rateLimit, rateLimitDb, clientIp } from '@/lib/rate';
 import User from '@/models/User';
 
 const fail = (error, status = 400, extra = {}) => NextResponse.json({ ok: false, error, ...extra }, { status });
@@ -24,6 +24,9 @@ export async function POST(req) {
   const b = p.data;
 
   if (!(await connectDB())) return fail('الخدمة مش متاحة دلوقتي، حاول بعد شوية', 503);
+
+  const dbl = await rateLimitDb(`su:ip:${clientIp(req)}`, 10, 15 * 60 * 1000); // مشترك بين الـ instances
+  if (!dbl.ok) return fail('محاولات كتير، حاول بعد شوية', 429, { retryAfter: dbl.retryAfter });
 
   const existing = await User.findOne({ email });
   if (existing?.emailVerified) return fail('فيه حساب بالبريد ده، سجّل دخولك', 409);

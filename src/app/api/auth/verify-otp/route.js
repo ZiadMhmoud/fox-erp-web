@@ -4,6 +4,7 @@ import { sameOrigin } from '@/lib/origin';
 import { connectDB } from '@/lib/db';
 import { getPending, setSession, roleFor, ensureSoleAdmin, landingFor, invalidateUser, PENDING_COOKIE_NAME } from '@/lib/jwt';
 import { checkOtp } from '@/lib/otp';
+import { rateLimitDb, clientIp } from '@/lib/rate';
 import { verifyOtpSchema, parse } from '@/lib/schemas';
 import { notify } from '@/lib/notify';
 import { logLogin } from '@/lib/activity';
@@ -22,6 +23,10 @@ export async function POST(req) {
   const { code } = p.data;
 
   if (!(await connectDB())) return fail('الخدمة مش متاحة دلوقتي، حاول بعد شوية', 503);
+
+  // 30 محاولة/15 دقيقة لكل IP (فوق حد الـ 5 محاولات لكل كود): يمنع تدوير أكواد جديدة لتخمين متكرر
+  const rl = await rateLimitDb(`otp:ip:${clientIp(req)}`, 30, 15 * 60 * 1000);
+  if (!rl.ok) return fail('محاولات كتير، حاول بعد شوية', 429, { retryAfter: rl.retryAfter });
 
   const r = await checkOtp(pending.email, code);
   if (!r.ok) {

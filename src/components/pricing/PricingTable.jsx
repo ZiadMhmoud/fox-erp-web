@@ -389,7 +389,8 @@ export default function PricingTable({ plans = PLANS }) {
 
               <div className="mt-auto pt-9">
                 <Magnetic className="w-full">
-                  <Link href="/sign-up" className="btn btn-primary w-full">
+                  {/* مسجّل دخول: يبدأ التنزيل. غير مسجّل: بيتحوّل للدخول وبيرجع هنا بعدها (الحماية في proxy و requireUser) */}
+                  <Link href="/download/success?platform=Windows" className="btn btn-primary w-full">
                     ابدأ تجربتك المجانية
                   </Link>
                 </Magnetic>
