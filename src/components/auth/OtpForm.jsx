@@ -58,6 +58,7 @@ export default function OtpForm({ maskedEmail = '', initialWait = 0, devHint = f
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     startCount(initialWait);
     return () => resendTween.current?.kill();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps

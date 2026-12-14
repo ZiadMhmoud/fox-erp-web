@@ -8,6 +8,8 @@ import { NAV, CONTACT } from '@/lib/content';
 import Logo from './ui/Logo';
 import Magnetic from './motion/Magnetic';
 import ThemeToggle from './ui/ThemeToggle';
+import useMe from './auth/useMe';
+import NavButtons from './ui/NavButtons';
 
 // Header: يتقلّص بـ blur عند السكرول، يختفي عند النزول ويظهر عند الصعود،
 // وقائمة ملء الشاشة بتنكشف بـ clip-path وروابطها بتطلع من mask بـ stagger.
@@ -15,6 +17,8 @@ export default function SiteHeader() {
   const ref = useRef(null);
   const menu = useRef(null);
   const [open, setOpen] = useState(false);
+  const me = useMe();
+  const home = me?.role === 'admin' ? '/admin' : '/profile';
 
   useMotion(
     (c) => {
@@ -85,10 +89,18 @@ export default function SiteHeader() {
             ))}
           </nav>
           <div className="flex items-center gap-3">
+            <span className="max-md:hidden"><NavButtons inline /></span>
             <ThemeToggle />
-            <Magnetic strength={0.25} className="max-sm:hidden">
-              <Link href="/sign-up" className="btn btn-primary btn-sm">ابدأ مجانًا</Link>
-            </Magnetic>
+            {me ? (
+              <Link href={home} aria-label={`حسابي: ${me.name}`} className="flex items-center gap-2.5 rounded-full border border-line-2 bg-bg/40 py-1 pe-3.5 ps-1 backdrop-blur transition-colors hover:border-accent">
+                <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-full bg-accent text-[14px] font-bold text-on-accent">{[...me.name.trim()][0]}</span>
+                <span className="max-w-[110px] truncate text-[13px] font-semibold max-sm:hidden">{me.name}</span>
+              </Link>
+            ) : (
+              <Magnetic strength={0.25} className="max-sm:hidden">
+                <Link href="/sign-up" className="btn btn-primary btn-sm">ابدأ مجانًا</Link>
+              </Magnetic>
+            )}
             <button
               type="button"
               aria-expanded={open}
@@ -126,8 +138,8 @@ export default function SiteHeader() {
           </nav>
           <div data-me className="mt-10 flex flex-wrap items-center justify-between gap-4 text-[14px] text-muted">
             <span dir="ltr">{CONTACT.email}</span>
-            <Link href="/sign-in" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)} className="text-fg underline-offset-4 hover:underline">
-              تسجيل الدخول
+            <Link href={me ? home : '/sign-in'} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)} className="text-fg underline-offset-4 hover:underline">
+              {me ? `حسابي (${me.name})` : 'تسجيل الدخول'}
             </Link>
           </div>
         </div>

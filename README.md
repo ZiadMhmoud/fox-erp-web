@@ -68,7 +68,7 @@ fox-erp-web/
 
 1. **Clone & install dependencies:**
    ```bash
-   git clone https://github.com/ZIADMMX/fox-erp-web.git
+   git clone https://github.com/ZiadMhmoud/fox-erp-web.git
    cd fox-erp-web
    npm install
    ```

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { sameOrigin } from '@/lib/origin';
 import { contactSchema, parse } from '@/lib/schemas';
 import { sendContactEmail } from '@/lib/mail';
 import { sendWhatsApp } from '@/lib/whatsapp';
@@ -9,6 +10,7 @@ const json = (body, status = 200) => NextResponse.json(body, { status });
 // فورم الدعم: تحقق على السيرفر + حد محاولات + إرسال حقيقي على واتساب والإيميل بالتوازي.
 // بنعتبرها نجحت لو قناة واحدة وصلت. من غير أي قناة مضبوطة في الإنتاج بيرجّع خطأ صريح (مش "تم الإرسال" وهمي).
 export async function POST(req) {
+  if (!sameOrigin(req)) return NextResponse.json({ ok: false, error: 'طلب غير مسموح' }, { status: 403 });
   const rl = rateLimit(`contact:${clientIp(req)}`, 5, 15 * 60 * 1000);
   if (!rl.ok) return json({ ok: false, error: 'محاولات كتير، حاول بعد شوية' }, 429);
 

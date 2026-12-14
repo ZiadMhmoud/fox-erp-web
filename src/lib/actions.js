@@ -6,6 +6,9 @@ import { connectDB } from './db';
 import { issueLicenseSchema, parse } from './schemas';
 import User from '@/models/User';
 import License from '@/models/License';
+import Release from '@/models/Release';
+import Notification from '@/models/Notification';
+import { notify } from './notify';
 
 /**
  * تحديث فوري بالـ Tag عند حدوث طفرة / تعديل (Read-your-own-writes)
@@ -76,7 +79,26 @@ export async function issueLicenseAction(_prev, formData) {
     throw e;
   }
   await User.updateOne({ _id: user._id }, { plan });
+  await notify('license', `ترخيص جديد لـ ${user.name}`, `${user.email} · ${maxDevices} جهاز`, user.email);
   invalidateUser(user.email);
   revalidateTag('admin-stats', { expire: 0 });
   return { ok: true, done: `اتفعّل ترخيص ${plan} لـ ${user.email}` };
+}
+
+// سحب/إرجاع إصدار: الإصدار المسحوب مش بيتسلّم للمستخدمين ولا بيظهر للمحدّث.
+export async function toggleReleaseAction(id) {
+  await requireAdmin();
+  if (typeof id !== 'string' || !/^[a-f0-9]{24}$/.test(id)) return { ok: false };
+  if (!(await connectDB())) return { ok: false };
+  const rel = await Release.findById(id);
+  if (!rel) return { ok: false };
+  rel.active = !rel.active;
+  await rel.save();
+  return { ok: true, active: rel.active };
+}
+
+export async function markNotificationsReadAction() {
+  await requireAdmin();
+  if (await connectDB()) await Notification.updateMany({ read: false }, { read: true });
+  return { ok: true };
 }

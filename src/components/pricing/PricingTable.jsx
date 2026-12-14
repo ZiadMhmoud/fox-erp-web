@@ -2,12 +2,11 @@
 
 import { useRef, useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
-import { gsap, ready, useMotion } from '@/lib/gsap';
+import { gsap, ScrollTrigger, ready, useMotion } from '@/lib/gsap';
 import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
 import { MOTION, MQ, inlineSign, fmt } from '@/lib/motion';
 import { PLANS, EXTRA_DEVICE, CONTACT } from '@/lib/content';
 import Icon from '@/components/ui/Icon';
-import TiltCard from '@/components/motion/TiltCard';
 import Magnetic from '@/components/motion/Magnetic';
 
 gsap.registerPlugin(DrawSVGPlugin);
@@ -35,6 +34,7 @@ function RollPrice({ value, className = '' }) {
 
     const isReduce = typeof window !== 'undefined' && window.matchMedia(MQ.reduce).matches;
     if (isReduce) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- مزامنة مع تغيّر الـ prop بدون أنيميشن
       setCurrentVal(value);
       setNextVal(null);
       return;
@@ -58,6 +58,7 @@ function RollPrice({ value, className = '' }) {
 
     const tl = gsap.timeline({
       onComplete: () => {
+        gsap.set(oldEl, { clearProps: 'transform,opacity' }); // نفس الـ span بيعرض الرقم الجديد: لازم نرجّعه ظاهر
         setCurrentVal(nextVal);
         setNextVal(null);
       },
@@ -119,7 +120,7 @@ export default function PricingTable({ plans = PLANS }) {
   const c = CYCLES[idx];
 
   // الباقة الأساسية للمقارنة
-  const targetPlan = plans.find((p) => p.featured) || plans[0] || PLANS[1];
+  const targetPlan = plans[0] || PLANS[0];
 
   // الحسابات الديناميكية الدقيقة من بيانات PLANS
   const monthly1Yr = targetPlan.month * 12;
@@ -178,12 +179,19 @@ export default function PricingTable({ plans = PLANS }) {
       ready(el);
 
       const cards = gsap.utils.toArray('[data-plan]', el);
+      const glow = el.querySelector('[data-glow]');
       const featureItems = gsap.utils.toArray('[data-feature-item]', el);
       const checkPaths = gsap.utils.toArray('[data-check-icon] path', el);
 
       if (!m.full) {
         if (checkPaths.length) gsap.set(checkPaths, { drawSVG: '100%' });
         return;
+      }
+
+      // توهّج بيتحرك ببطء، ويقف لما الكارت يخرج من الشاشة (توفير للأداء)
+      if (glow) {
+        const drift = gsap.to(glow, { x: 36, y: 28, duration: 6, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+        ScrollTrigger.create({ trigger: glow.parentElement, onToggle: (st) => drift.paused(!st.isActive) });
       }
 
       const tl = gsap.timeline({ delay: 0.2 });
@@ -336,103 +344,76 @@ export default function PricingTable({ plans = PLANS }) {
       <p className="mt-4 text-[14px] text-muted">الأسعار بالجنيه، لكل جهاز كاشير.</p>
 
       {/* 2 و 3 و 4) كروت الباقات والحد الدوار وشارات التوفير والمميزات مع علامة الصح */}
-      <div className="mt-10 grid gap-6 text-start md:grid-cols-2 md:items-stretch">
+      <div className="mx-auto mt-10 max-w-4xl text-start">
         {plans.map((p) => (
-          <div key={p.id} data-plan className={p.featured ? 'relative z-0' : ''}>
-            {/* الحد الدوار للباقة المميزة (conic-gradient يدور ببطء على الـ GPU) */}
-            {p.featured && (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-[1.5px] -z-10 overflow-hidden rounded-[calc(var(--radius)+1.5px)]"
-              >
-                <div
-                  className="conic-spin absolute -inset-[100%] m-auto aspect-square"
-                  style={{
-                    background:
-                      'conic-gradient(from 0deg, transparent 0deg, transparent 180deg, var(--accent) 260deg, var(--accent-2) 360deg)',
-                  }}
-                />
-              </div>
-            )}
+          <div
+            key={p.id}
+            data-plan
+            className="relative overflow-hidden rounded-[calc(var(--radius)+6px)] border border-line-2 bg-surface shadow-[0_40px_90px_-50px_var(--accent)] md:grid md:grid-cols-[1.05fr_1fr]"
+          >
+            {/* توهّج برتقالي هادي خلف السعر */}
+            <div
+              aria-hidden="true"
+              data-glow
+              className="pointer-events-none absolute -start-20 -top-24 h-72 w-72 rounded-full bg-accent/20 blur-3xl"
+            />
 
-            <TiltCard
-              max={4}
-              className={`card flex h-full flex-col p-8 ${p.featured ? '!border-transparent' : ''}`}
-            >
-              {p.featured && (
-                <span className="absolute -top-3 start-8 rounded-full bg-accent px-3 py-1 text-[12px] font-bold text-on-accent shadow-sm">
-                  الأكثر طلبًا
-                </span>
-              )}
-              <h3 className="text-[26px] font-bold">{p.name}</h3>
+            {/* لوحة السعر */}
+            <div className="relative flex flex-col p-8 sm:p-10">
+              <span className="chip self-start !border-accent/40 !text-accent">30 يوم تجربة مجانية · بدون بطاقة</span>
+              <h3 className="mt-5 text-[28px] font-bold">{p.name}</h3>
               <p className="mt-1 text-[14px] text-muted">{p.desc}</p>
 
               {/* السعر: تبديل roll رأسي سلس بدون قفزة أو layout shift */}
-              <div className="mt-6 flex items-end gap-2">
-                <RollPrice
-                  value={p[c.key]}
-                  className="text-[56px] font-bold leading-none tracking-tight"
-                />
-                <span className="pb-1.5 text-[14px] text-muted">جنيه / {c.per}</span>
+              <div className="mt-7 flex items-end gap-2">
+                <RollPrice value={p[c.key]} className="text-[64px] font-bold leading-none tracking-tight text-accent" />
+                <span className="pb-2 text-[14px] text-muted">جنيه / {c.per}</span>
               </div>
 
               {/* شارة التوفير: تعمل pop عند الانتقال للسنوي أو مدى الحياة */}
-              <div className="mt-2 flex h-7 items-center">
+              <div className="mt-3 flex h-7 items-center">
                 {c.key === 'year' && (
-                  <span
-                    data-saving-badge
-                    className="inline-flex items-center gap-1.5 rounded-full border border-ok/30 bg-ok/15 px-2.5 py-0.5 text-[12px] font-bold text-ok"
-                  >
+                  <span data-saving-badge className="inline-flex items-center gap-1.5 rounded-full border border-ok/30 bg-ok/15 px-2.5 py-0.5 text-[12px] font-bold text-ok">
                     <Icon name="trend" size={13} />
                     وفّر {saving(p)}% عن الشهري
                   </span>
                 )}
                 {c.key === 'life' && (
-                  <span
-                    data-saving-badge
-                    className="inline-flex items-center gap-1.5 rounded-full border border-accent-2/30 bg-accent-2/15 px-2.5 py-0.5 text-[12px] font-bold text-accent-2"
-                  >
+                  <span data-saving-badge className="inline-flex items-center gap-1.5 rounded-full border border-accent-2/30 bg-accent-2/15 px-2.5 py-0.5 text-[12px] font-bold text-accent-2">
                     <Icon name="sparkles" size={13} />
-                    استثمار دائم · بدون تجديد
+                    ادفع مرة واحدة · بدون تجديد
                   </span>
                 )}
-                {c.key === 'month' && (
-                  <span className="text-[13px] text-faint">{c.note}</span>
-                )}
+                {c.key === 'month' && <span className="text-[13px] text-faint">{c.note}</span>}
               </div>
 
-              {/* عناصر مميزات الباقة تدخل بـ stagger وترسم علامة الصح بـ DrawSVG */}
-              <ul className="mt-6 flex-1 space-y-3">
+              <div className="mt-auto pt-9">
+                <Magnetic className="w-full">
+                  <Link href="/sign-up" className="btn btn-primary w-full">
+                    ابدأ تجربتك المجانية
+                  </Link>
+                </Magnetic>
+              </div>
+            </div>
+
+            {/* لوحة "اللي في اشتراكك": على شكل إيصال بخط متقطّع */}
+            <div className="relative border-t border-dashed border-line-2 bg-surface-2/50 p-8 sm:p-10 md:border-s md:border-t-0">
+              <span className="eyebrow">اللي في اشتراكك</span>
+              <ul className="mt-5">
                 {p.features.map((f) => (
                   <li
                     key={f}
                     data-feature-item
-                    className="flex items-center gap-3 text-[15px]"
+                    className="flex items-center gap-3 border-b border-dashed border-line py-3.5 text-[15px] last:border-b-0"
                   >
-                    <span className="grid h-5 w-5 place-items-center rounded-full bg-accent-2/15 text-accent-2">
-                      <Icon
-                        name="check"
-                        size={13}
-                        strokeWidth={2.4}
-                        data-check-icon
-                      />
+                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent text-on-accent">
+                      <Icon name="check" size={14} strokeWidth={2.6} data-check-icon />
                     </span>
                     {f}
                   </li>
                 ))}
               </ul>
-
-              <div className="mt-8">
-                <Magnetic className="w-full">
-                  <Link
-                    href="/sign-up"
-                    className={`btn w-full ${p.featured ? 'btn-primary' : 'btn-ghost'}`}
-                  >
-                    ابدأ بباقة {p.name}
-                  </Link>
-                </Magnetic>
-              </div>
-            </TiltCard>
+            </div>
           </div>
         ))}
       </div>
@@ -444,7 +425,7 @@ export default function PricingTable({ plans = PLANS }) {
       >
         <div>
           <h3 className="text-[18px] font-semibold">{EXTRA_DEVICE.name}</h3>
-          <p className="mt-1 text-[13px] text-muted">زوّد أجهزة على أي باقة بنفس دورة الفوترة.</p>
+          <p className="mt-1 text-[13px] text-muted">زوّد أجهزة على اشتراكك بنفس دورة الفوترة.</p>
         </div>
         <div className="flex items-end gap-2">
           <RollPrice
@@ -462,7 +443,7 @@ export default function PricingTable({ plans = PLANS }) {
         <ol className="mt-6 grid gap-4 md:grid-cols-3">
           {[
             { icon: 'download', t: 'حمّل وجرّب', d: 'نزّل التطبيق وابدأ تجربتك المجانية من جواه، من غير بطاقة.' },
-            { icon: 'card', t: 'حوّل بفودافون كاش', d: CONTACT.vodafone ? 'حوّل قيمة الباقة على الرقم ده، وابعتلنا صورة التحويل على واتساب.' : 'كلّمنا على واتساب وهنبعتلك رقم التحويل وقيمة الباقة.', num: CONTACT.vodafone.replace(/^20/, '0') },
+            { icon: 'card', t: 'حوّل بفودافون كاش', d: CONTACT.vodafone ? 'حوّل قيمة الاشتراك على الرقم ده، وابعتلنا صورة التحويل على واتساب.' : 'كلّمنا على واتساب وهنبعتلك رقم التحويل وقيمة الاشتراك.', num: CONTACT.vodafone.replace(/^20/, '0') },
             { icon: 'key', t: 'المفتاح على حسابك', d: 'بعد التأكد من التحويل بنفعّل ترخيصك، ومفتاح التفعيل بيظهر في صفحة حسابك.' },
           ].map((st, i) => (
             <li key={st.t} className="rounded-2xl border border-line bg-surface-2/40 p-5">

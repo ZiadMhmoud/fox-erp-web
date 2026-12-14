@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 // حدّ الأخطاء العام: بيمنع الصفحة البيضا ويدّي العميل محاولة تانية أو رجوع للرئيسية.
 export default function GlobalError({ unstable_retry }) {
   return (
@@ -9,7 +11,7 @@ export default function GlobalError({ unstable_retry }) {
         <p className="mx-auto mt-4 max-w-md text-[17px] leading-8 text-muted">مش ذنبك. جرّب تاني، ولو استمرت ارجع للرئيسية.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <button type="button" onClick={() => unstable_retry()} className="btn btn-primary">حاول تاني</button>
-          <a href="/" className="btn btn-ghost">الرئيسية</a>
+          <Link href="/" className="btn btn-ghost">الرئيسية</Link>
         </div>
       </div>
     </main>

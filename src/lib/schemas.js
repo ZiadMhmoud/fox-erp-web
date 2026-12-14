@@ -74,7 +74,7 @@ export const issueLicenseSchema = z
   .object({
     email,
     key: z.string({ error: 'اكتب مفتاح التفعيل' }).trim().toUpperCase().regex(/^[A-Z0-9-]{8,40}$/, 'المفتاح حروف إنجليزي وأرقام وشرطة (8 إلى 40)'),
-    plan: z.enum(['أساسي', 'برو'], { error: 'اختار الباقة' }),
+    plan: z.literal('الاشتراك العادي', { error: 'اختار الاشتراك' }), // نفس اسم PLANS[0] في content.js
     maxDevices: z.coerce.number({ error: 'عدد الأجهزة غير صحيح' }).int().min(1, 'عدد الأجهزة غير صحيح').max(50, 'عدد الأجهزة غير صحيح'),
     expiresAt: z.string({ error: 'اختار تاريخ الانتهاء' }).regex(/^\d{4}-\d{2}-\d{2}$/, 'اختار تاريخ الانتهاء').refine((d) => new Date(d) > new Date(), 'تاريخ الانتهاء لازم يكون في المستقبل'),
   })

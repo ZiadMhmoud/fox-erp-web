@@ -19,13 +19,7 @@ export default function IssueLicenseForm({ emails }) {
           مفتاح التفعيل
           <input name="key" dir="ltr" required className="field mt-1.5 text-start font-mono" placeholder="FOX-XXXX-XXXX-XXXX" autoComplete="off" />
         </label>
-        <label className="block text-[13px] text-muted">
-          الباقة
-          <select name="plan" className="field mt-1.5" defaultValue="أساسي">
-            <option value="أساسي">أساسي</option>
-            <option value="برو">برو</option>
-          </select>
-        </label>
+        <input type="hidden" name="plan" value="الاشتراك العادي" />
         <label className="block text-[13px] text-muted">
           عدد الأجهزة
           <input name="maxDevices" type="number" min="1" max="50" defaultValue="1" required className="field mt-1.5" />

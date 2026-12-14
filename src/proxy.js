@@ -1,38 +1,29 @@
+import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
 
-// أسماء الكوكيز المستخدمة للتوثيق بـ JWT
-const AUTH_COOKIE = 'fox_token';
-const LEGACY_COOKIE = 'fox_session';
+// اسم كوكي الجلسة (نفس منطق lib/jwt.js: على HTTPS بادئة __Host-)
+const AUTH_COOKIES = ['__Host-fox_token', 'fox_token'];
 
 // المسارات المحمية التي تتطلب تسجيل دخول ووجود JWT ساري المفعول
 const PROTECTED_PREFIXES = ['/download/success', '/profile']; // /admin مش هنا: غير الأدمن بيشوف 404 من requireAdmin بدل صفحة دخول
 
 /**
- * فحص وفك تشفير الـ JWT في بيئة الـ Middleware / Proxy
- * يتحقق من الهيكل الثلاثي وصلاحية تاريخ الانتهاء (exp)
+ * تحقق حقيقي من الـ JWT: توقيع HS256 (مقارنة ثابتة الزمن) + exp + audience الجلسة.
+ * ملاحظة: ده بيمنع كوكي مزيّف يوصل للصفحات المحمية. الإلغاء بعد الخروج (tokenVersion) بيتفحص في السيرفر (requireUser/getVerifiedUser) لأنه محتاج الـ DB.
  */
 function verifyJwtPayload(token) {
-  if (!token || typeof token !== 'string') return null;
-
+  const secret = process.env.JWT_SECRET;
+  if (!token || typeof token !== 'string' || !secret || secret.length < 32) return null;
   try {
-    const parts = token.split('.');
-    if (parts.length !== 3) return null;
-
-    let jsonStr = '';
-    if (typeof Buffer !== 'undefined') {
-      jsonStr = Buffer.from(parts[1], 'base64').toString('utf-8');
-    } else {
-      const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-      jsonStr = atob(base64);
-    }
-
-    const payload = JSON.parse(jsonStr);
-
-    // التحقق من انتهاء الصلاحية
-    if (payload.exp && Date.now() >= payload.exp * 1000) {
-      return null;
-    }
-
+    const [h, p, sig] = token.split('.');
+    if (!h || !p || !sig) return null;
+    const header = JSON.parse(Buffer.from(h, 'base64url').toString('utf8'));
+    if (header.alg !== 'HS256') return null;
+    const expected = crypto.createHmac('sha256', secret).update(`${h}.${p}`).digest();
+    const given = Buffer.from(sig, 'base64url');
+    if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) return null;
+    const payload = JSON.parse(Buffer.from(p, 'base64url').toString('utf8'));
+    if (!payload.exp || Date.now() >= payload.exp * 1000 || payload.aud !== 'session') return null;
     return payload;
   } catch {
     return null;
@@ -46,9 +37,7 @@ export function proxy(request) {
   const { pathname } = request.nextUrl;
 
   // قراءة التوكن من الكوكيز
-  const token =
-    request.cookies.get(AUTH_COOKIE)?.value ||
-    request.cookies.get(LEGACY_COOKIE)?.value;
+  const token = AUTH_COOKIES.map((n) => request.cookies.get(n)?.value).find(Boolean);
 
   const user = verifyJwtPayload(token);
   const isAuthenticated = !!user;
@@ -65,8 +54,15 @@ export function proxy(request) {
     return NextResponse.redirect(signInUrl);
   }
 
-  // ملحوظة أمنية: التوكن هنا بيتفك بس (من غير التحقق من التوقيع)، فده فحص سريع/تفاؤلي لتوجيه الزائر.
-  // القرار الفعلي بيحصل في السيرفر (requireUser/requireAdmin/getVerifiedUser بيتحققوا من التوقيع والـ DB والدور).
+  // الأدمن مالوش صفحات العميل (حسابي/التراخيص): بيروح للوحة الإدارة.
+  if (user?.role === 'admin' && (pathname === '/profile' || pathname.startsWith('/profile/'))) return NextResponse.redirect(new URL('/admin', request.url));
+
+  // /admin: من غير جلسة صالحة = 404 فورًا (من غير DB). الدور بيتفحص من الـ DB في requireAdmin (مش من الكوكي: ممكن يكون قديم بعد ترقية الحساب).
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    if (!user) return NextResponse.rewrite(new URL('/404', request.url), { status: 404 });
+  }
+
+  // ملحوظة أمنية: هنا بنتحقق من التوقيع والانتهاء بس. القرار النهائي في السيرفر (requireUser/requireAdmin/getVerifiedUser بيتحققوا من الـ DB والدور وإلغاء الجلسة).
   // مفيش redirect للمسجّلين من صفحات الدخول (كوكي قديم/حساب اتشال كان هيعمل loop مع requireUser) ومفيش headers بهوية المستخدم.
   return NextResponse.next();
 }

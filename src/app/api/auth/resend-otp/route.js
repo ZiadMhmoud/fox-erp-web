@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { sameOrigin } from '@/lib/origin';
 import { connectDB } from '@/lib/db';
 import { getPending } from '@/lib/jwt';
 import { issueOtp } from '@/lib/otp';
@@ -10,6 +11,7 @@ const fail = (error, status = 400, extra = {}) => NextResponse.json({ ok: false,
 
 // إعادة إرسال الكود: 30 ثانية بين كل إرسال والتاني (بيتفرض على السيرفر، مش بس في العدّاد).
 export async function POST(req) {
+  if (!sameOrigin(req)) return NextResponse.json({ ok: false, error: 'طلب غير مسموح' }, { status: 403 });
   const pending = await getPending();
   if (!pending) return fail('انتهت الجلسة، ابدأ من تاني', 401, { restart: true });
 

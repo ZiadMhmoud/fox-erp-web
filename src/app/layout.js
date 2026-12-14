@@ -79,7 +79,7 @@ export default function RootLayout({ children }) {
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema).replace(/</g, "\\u003c") }}
         />
       </head>
       <body className="min-h-screen bg-bg text-fg antialiased">{children}</body>

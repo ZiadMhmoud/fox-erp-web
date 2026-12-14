@@ -5,9 +5,11 @@ import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { connectDB } from '@/lib/db';
 import { getVerifiedUser } from '@/lib/jwt';
-import { clientIp } from '@/lib/rate';
+import { clientIp, rateLimit } from '@/lib/rate';
 import { deviceInfo } from '@/lib/device';
 import { downloadQuerySchema, parse } from '@/lib/schemas';
+import { notify } from '@/lib/notify';
+import { latestRelease } from '@/lib/releases';
 import DownloadLog from '@/models/DownloadLog';
 
 const VERSION = '2.4.0';
@@ -40,7 +42,7 @@ export async function GET(req) {
   if (!q.ok) return json({ ok: false, error: q.error }, 400);
   const { platform } = q.data;
   const check = q.data.check === '1';
-  const spec = FILES[platform];
+  let spec = FILES[platform];
 
   let user;
   try {
@@ -52,6 +54,19 @@ export async function GET(req) {
     if (check) return json({ ok: false, needLogin: true, error: 'سجّل دخولك الأول' }, 401);
     const next = `/download/success?platform=${platform}`;
     return NextResponse.redirect(new URL(`/sign-in?next=${encodeURIComponent(next)}`, req.url));
+  }
+
+  const rl = rateLimit(`dl:${user.id}`, 20, 60 * 60 * 1000); // 20 تحميل/ساعة لكل حساب: يمنع سحب الملف بشكل آلي
+  if (!rl.ok) return json({ ok: false, error: 'طلبات تحميل كتير، حاول بعد شوية', retryAfter: rl.retryAfter }, 429);
+
+  // ويندوز: لو الأدمن رفع إصدار من لوحة الإدارة بيتسلّم هو (أحدث إصدار مفعّل). غير كده الملف الثابت.
+  let version = VERSION;
+  if (platform === 'Windows' && (await connectDB())) {
+    const rel = await latestRelease('Windows');
+    if (rel) {
+      spec = { name: rel.fileName, env: spec.env };
+      version = rel.version;
+    }
   }
 
   // مصدر الملف: ملف محلي في private-downloads أو رابط (CDN/تخزين) من .env.local
@@ -66,16 +81,17 @@ export async function GET(req) {
     userEmail: user.email,
     userName: user.name,
     platform,
-    version: VERSION,
+    version,
     fileName: spec.name,
     ...deviceInfo(req.headers),
     ip: clientIp(req),
     userAgent: (req.headers.get('user-agent') || '').slice(0, 300),
   });
+  await notify('download', `${user.name} نزّل ${platform}`, `${user.email} · v${version}`, user.email);
   revalidateTag('admin-stats', { expire: 0 }); // الأدمن يشوف الرقم الجديد فورًا
 
   if (!local) return NextResponse.redirect(remote);
-  return new Response(Readable.toWeb(fs.createReadStream(local.file)), {
+  return new Response(Readable.toWeb(fs.createReadStream(/*turbopackIgnore: true*/ local.file)), {
     headers: {
       'Content-Type': 'application/octet-stream',
       'Content-Length': String(local.size),

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
+import { sameOrigin } from '@/lib/origin';
 import { connectDB } from '@/lib/db';
-import { setSession, setPending, safeNext, roleFor } from '@/lib/jwt';
+import { setSession, setPending, safeNext, roleFor, ensureSoleAdmin, landingFor, invalidateUser } from '@/lib/jwt';
 import { verifyPassword } from '@/lib/password';
 import { issueOtp } from '@/lib/otp';
 import { sendOtpEmail } from '@/lib/mail';
@@ -14,6 +15,7 @@ const fail = (error, status = 400, extra = {}) => NextResponse.json({ ok: false,
 // تسجيل الدخول: البريد + كلمة المرور بتتتحقق من الـ DB. لو الإيميل لسه غير مؤكّد بنبعت كود جديد ونروح لصفحة التأكيد.
 // مفيش إنشاء حسابات من هنا (الحساب بيتعمل من /api/auth/sign-up بس).
 export async function POST(req) {
+  if (!sameOrigin(req)) return NextResponse.json({ ok: false, error: 'طلب غير مسموح' }, { status: 403 });
   // أي مدخل مش مطابق للـ schema بيرجع نفس الرسالة العامة (من غير تلميح)
   const p = parse(signInSchema, await req.json().catch(() => null));
   if (!p.ok) return fail('البريد أو كلمة المرور غير صحيحة', 401);
@@ -47,12 +49,14 @@ export async function POST(req) {
   }
 
   const role = roleFor(email);
+  if (role === 'admin') await ensureSoleAdmin(email);
   user.lastLoginAt = new Date();
-  if (user.role !== role && role === 'admin') user.role = role;
+  user.role = role; // ADMIN_EMAILS هو المصدر الوحيد: الإضافة والإزالة بيسروا عند أول دخول
   await user.save();
+  invalidateUser(email);
   await logLogin(user, req);
 
-  const res = NextResponse.json({ ok: true, redirect: next });
+  const res = NextResponse.json({ ok: true, redirect: landingFor(user.role, next) });
   setSession(res, user);
   return res;
 }

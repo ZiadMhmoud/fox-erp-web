@@ -119,7 +119,8 @@ export const MQ = {
   full: '(prefers-reduced-motion: no-preference)',
   reduce: '(prefers-reduced-motion: reduce)',
   fine: '(hover: hover) and (pointer: fine)',
-  desktop: '(min-width: 1024px)',
+  // pin/scrub للشاشات العريضة بماوس بس: تابلت اللمس (حتى لو 1024+) بياخد النسخة العادية (كل خطوة عند دخولها الشاشة)
+  desktop: '(min-width: 1024px) and (hover: hover) and (pointer: fine)',
 };
 
 // +1 لو الصفحة RTL (الاتجاه "start" = يمين). استدعيها داخل effect فقط.

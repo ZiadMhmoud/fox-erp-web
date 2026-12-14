@@ -40,7 +40,7 @@ export default async function DownloadPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(downloadSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(downloadSchema).replace(/</g, "\\u003c") }}
       />
       <PageHero eyebrow="التحميل" title="حمّل Fox لجهازك" text="الإصدار 2.4.0 المستقر. تثبيت في أقل من دقيقة وتحديثات تلقائية." />
       <section className="container-x pb-24">

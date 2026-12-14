@@ -71,7 +71,7 @@ export async function getAdminData() {
 
 export async function getUserProfileData(me) {
   // بيانات المستخدم الشخصية (Strictly per-user runtime). التراخيص بتتجاب بـ userId من الـ JWT المتحقق منه، فمستخدم مايشوفش ترخيص غيره.
-  const user = { name: me.name, email: me.email, plan: 'Trial', status: 'نشط' };
+  const user = { name: me.name, email: me.email, plan: me.plan ?? 'Trial', status: me.status ?? 'نشط' };
   let licenses = [];
   if (await connectDB()) {
     const rows = await License.find({ userId: me.id }).sort({ createdAt: -1 }).lean();

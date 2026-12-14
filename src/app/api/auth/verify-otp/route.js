@@ -1,9 +1,11 @@
 import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
+import { sameOrigin } from '@/lib/origin';
 import { connectDB } from '@/lib/db';
-import { getPending, setSession, clearAuth, roleFor } from '@/lib/jwt';
+import { getPending, setSession, roleFor, ensureSoleAdmin, landingFor, invalidateUser, PENDING_COOKIE_NAME } from '@/lib/jwt';
 import { checkOtp } from '@/lib/otp';
 import { verifyOtpSchema, parse } from '@/lib/schemas';
+import { notify } from '@/lib/notify';
 import { logLogin } from '@/lib/activity';
 import User from '@/models/User';
 
@@ -11,6 +13,7 @@ const fail = (error, status = 400, extra = {}) => NextResponse.json({ ok: false,
 
 // تأكيد الـ OTP: الإيميل بييجي من كوكي fox_pending الموقّع (مش من الطلب)، والكود بيتقارن بالـ hash في الـ DB.
 export async function POST(req) {
+  if (!sameOrigin(req)) return NextResponse.json({ ok: false, error: 'طلب غير مسموح' }, { status: 403 });
   const pending = await getPending();
   if (!pending) return fail('انتهت الجلسة، ابدأ من تاني', 401, { restart: true });
 
@@ -26,17 +29,22 @@ export async function POST(req) {
     return fail(r.left > 0 ? `الكود غير صحيح (فاضل ${r.left} محاولات)` : 'الكود غير صحيح. اطلب كود جديد.', 400, { left: r.left });
   }
 
+  const role = roleFor(pending.email);
+  if (role === 'admin') await ensureSoleAdmin(pending.email);
+  const wasVerified = !!(await User.exists({ email: pending.email, emailVerified: true }));
   const user = await User.findOneAndUpdate(
     { email: pending.email },
-    { emailVerified: true, lastLoginAt: new Date(), ...(roleFor(pending.email) === 'admin' && { role: 'admin' }) },
+    { emailVerified: true, lastLoginAt: new Date(), role },
     { new: true },
   );
   if (!user) return fail('الحساب مش موجود', 404);
 
+  if (!wasVerified) await notify('signup', `مستخدم جديد: ${user.name}`, `${user.email} · من: ${user.referral}`, user.email);
+  invalidateUser(user.email);
   await logLogin(user, req); // أول دخول بعد تأكيد الإيميل
   revalidateTag('admin-stats', { expire: 0 }); // الأدمن يشوف المستخدم الجديد فورًا
-  const res = NextResponse.json({ ok: true, redirect: pending.next });
+  const res = NextResponse.json({ ok: true, redirect: landingFor(user.role, pending.next) });
   setSession(res, user);
-  res.cookies.set('fox_pending', '', { path: '/', maxAge: 0 });
+  res.cookies.set(PENDING_COOKIE_NAME, '', { path: '/', maxAge: 0, httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax' });
   return res;
 }

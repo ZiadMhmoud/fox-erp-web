@@ -24,11 +24,32 @@ export async function sendOtpEmail(to, name, code) {
     console.warn(`[mail:dev] SMTP مش مضبوط. كود التأكيد لـ ${to}: ${code}`);
     return { sent: false, dev: true };
   }
-  const html = `<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;max-width:460px;margin:auto;padding:24px;border:1px solid #eee;border-radius:12px">
-<h2 style="margin:0 0 12px">أهلاً ${esc(name)}</h2>
-<p style="color:#444;line-height:1.8">كود تأكيد حسابك في Fox:</p>
-<p dir="ltr" style="font-size:34px;letter-spacing:10px;font-weight:700;margin:16px 0;text-align:center">${esc(code)}</p>
-<p style="color:#666;font-size:13px;line-height:1.8">الكود صالح 10 دقايق. لو ما طلبتش إنشاء حساب تجاهل الرسالة دي.</p></div>`;
+  // تصميم الإيميل: جداول + inline styles بس (Gmail/Outlook بيشيلوا الباقي). الألوان من هوية الموقع (برتقالي #ff7a1a، خلفية فاتحة).
+  const digits = String(code)
+    .split('')
+    .map((d) => `<td style="width:46px;height:58px;text-align:center;vertical-align:middle;background:#fff8f1;border:1px solid #f3d9c3;border-radius:12px;font:700 30px/58px Consolas,'Courier New',monospace;color:#1d1109">${esc(d)}</td><td style="width:8px"></td>`)
+    .join('');
+  const html = `<div dir="rtl" style="margin:0;padding:32px 12px;background:#fff3e8;font-family:Tahoma,'Segoe UI',Arial,sans-serif">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">كودك ${esc(code)}، صالح 10 دقايق.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:auto;background:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #f3d9c3">
+<tr><td style="height:6px;background:#ff7a1a;font-size:0;line-height:0">&nbsp;</td></tr>
+<tr><td style="padding:32px 32px 8px;text-align:right">
+<span dir="ltr" style="display:inline-block;font:800 20px/1 Arial,sans-serif;letter-spacing:5px;color:#1d1109">FOX <span style="color:#ff7a1a">ERP</span></span>
+</td></tr>
+<tr><td style="padding:16px 32px 0;text-align:right">
+<h1 style="margin:0;font-size:24px;line-height:1.4;color:#1d1109">أهلاً ${esc(name)}، أكّد حسابك</h1>
+<p style="margin:12px 0 0;font-size:15px;line-height:1.9;color:#5a4636">اكتب الكود ده في صفحة التأكيد عشان نفتحلك حسابك ونبدأ التجربة المجانية.</p>
+</td></tr>
+<tr><td align="center" style="padding:28px 32px 8px">
+<table role="presentation" dir="ltr" cellpadding="0" cellspacing="0" style="margin:auto"><tr>${digits}</tr></table>
+</td></tr>
+<tr><td style="padding:12px 32px 0;text-align:center;font-size:13px;color:#8a735f">الكود صالح <b style="color:#1d1109">10 دقايق</b> ولمرة واحدة.</td></tr>
+<tr><td style="padding:28px 32px 32px;text-align:right">
+<div style="border-top:1px solid #f3d9c3;padding-top:20px;font-size:13px;line-height:1.9;color:#8a735f">لو ما طلبتش إنشاء حساب في Fox، تجاهل الرسالة دي ومفيش حاجة هتتغيّر. وما تشاركش الكود مع حد، حتى لو قالك إنه من فريق Fox.</div>
+</td></tr>
+</table>
+<p style="margin:16px 0 0;text-align:center;font-size:12px;color:#a58f7a">Fox ERP · كاشير ومخزون وفواتير بيشتغلوا من غير إنترنت</p>
+</div>`;
   await getTransport().sendMail({
     from: process.env.MAIL_FROM || process.env.SMTP_USER,
     to,

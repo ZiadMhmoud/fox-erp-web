@@ -64,6 +64,8 @@ export default function PlatformCards({ platforms }) {
   const grid = useRef(null);
   const [mine, setMine] = useState(null);
 
+  // detectOS لازم بعد الـ hydration عشان ما يحصلش mismatch
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setMine(detectOS()), []);
 
   // أيقونة المنصة بتترسم بالـ stroke لما الكارت يدخل

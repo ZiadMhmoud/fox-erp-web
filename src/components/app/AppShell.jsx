@@ -5,9 +5,10 @@ import { usePathname } from 'next/navigation';
 import Logo from '@/components/ui/Logo';
 import Icon from '@/components/ui/Icon';
 import ThemeToggle from '@/components/ui/ThemeToggle';
+import NavButtons from '@/components/ui/NavButtons';
 
 // غلاف Profile/Admin: sidebar على الديسكتوب وشريط تنقل أفقي على الموبايل. بدون SmoothScroll وبدون parallax.
-export default function AppShell({ nav, badge, children }) {
+export default function AppShell({ nav, badge, user, logoHref = '/', children }) {
   const path = usePathname();
   const signOut = async () => {
     await fetch('/api/auth/sign-out', { method: 'POST' }).catch(() => {});
@@ -19,12 +20,14 @@ export default function AppShell({ nav, badge, children }) {
     <div className="min-h-screen lg:grid lg:grid-cols-[250px_1fr]">
       <aside className="border-b border-line bg-bg-2 lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-e">
         <div className="flex items-center justify-between px-5 py-4 lg:block lg:py-6">
-          <Link href="/" aria-label="الموقع الرئيسي"><Logo /></Link>
+          <Link href={logoHref} aria-label={logoHref === '/' ? 'الموقع الرئيسي' : 'لوحة الإدارة'}><Logo /></Link>
           <span className="flex items-center gap-3 lg:mt-4">
             <span className="chip">{badge}</span>
             <ThemeToggle />
           </span>
         </div>
+        <NavButtons home={nav[0].href} />
+        {user}
         <nav aria-label="قائمة الحساب" className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:px-4">
           {nav.map((n) => (
             <Link

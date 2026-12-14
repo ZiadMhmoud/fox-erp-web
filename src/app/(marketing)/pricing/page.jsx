@@ -8,8 +8,8 @@ import FaqAccordion from '@/components/landing/FaqAccordion';
 import { getFaq, getPlans } from '@/lib/data';
 
 export const metadata = {
-  title: 'أسعار باقات برنامج كاشير ومخزون Fox ERP | اشتراك شهري وسنوي',
-  description: 'تعرف على أسعار وتفاصيل باقات Fox ERP بالجنيه المصري لكل جهاز كاشير: أساسي وبرو. تجربة مجانية 30 يوم، بدون بطاقة ائتمان.',
+  title: 'سعر اشتراك برنامج كاشير ومخزون Fox ERP | اشتراك شهري وسنوي',
+  description: 'تعرف على سعر اشتراك Fox ERP بالجنيه المصري لكل جهاز كاشير: شهري أو سنوي أو مدى الحياة. تجربة مجانية 30 يوم، بدون بطاقة ائتمان.',
   alternates: { canonical: '/pricing' },
 };
 
@@ -28,7 +28,7 @@ export default async function PricingPage() {
         brand: { '@type': 'Brand', name: 'Fox ERP' },
         offers: plans.map((plan) => ({
           '@type': 'Offer',
-          name: `باقة ${plan.name} (${plan.desc})`,
+          name: `${plan.name} (${plan.desc})`,
           price: plan.month,
           priceCurrency: 'EGP',
           priceValidUntil: '2027-12-31',
@@ -54,9 +54,9 @@ export default async function PricingPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(pricingSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(pricingSchema).replace(/</g, "\\u003c") }}
       />
-      <PageHero eyebrow="الأسعار" title="باقات بسيطة بالجنيه" text="اختار الباقة ودورة الدفع اللي تناسبك: شهري، سنوي، أو مدى الحياة.">
+      <PageHero eyebrow="الأسعار" title="اشتراك واحد بسيط بالجنيه" text="اختار دورة الدفع اللي تناسبك: شهري، سنوي، أو مدى الحياة.">
         <PricingTable plans={plans} />
       </PageHero>
       <section className="container-x pb-24 pt-16">

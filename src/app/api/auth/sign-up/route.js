@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
+import { sameOrigin } from '@/lib/origin';
 import { connectDB } from '@/lib/db';
-import { setPending, safeNext, roleFor } from '@/lib/jwt';
+import { setPending, safeNext } from '@/lib/jwt';
 import { hashPassword } from '@/lib/password';
 import { signUpSchema, parse } from '@/lib/schemas';
 import { issueOtp } from '@/lib/otp';
@@ -12,6 +13,7 @@ const fail = (error, status = 400, extra = {}) => NextResponse.json({ ok: false,
 
 // إنشاء حساب: التحقق كله على السيرفر (الفورم مجرد واجهة). الحساب بيفضل غير مؤكّد لحد ما الـ OTP يتأكد.
 export async function POST(req) {
+  if (!sameOrigin(req)) return NextResponse.json({ ok: false, error: 'طلب غير مسموح' }, { status: 403 });
   const rl = rateLimit(`signup:${clientIp(req)}`, 10, 15 * 60 * 1000);
   if (!rl.ok) return fail('محاولات كتير، حاول بعد شوية', 429, { retryAfter: rl.retryAfter });
 
@@ -31,7 +33,7 @@ export async function POST(req) {
     if (existing) {
       Object.assign(existing, { name, passwordHash, referral });
       await existing.save();
-    } else await User.create({ name, email, passwordHash, referral, role: roleFor(email) });
+    } else await User.create({ name, email, passwordHash, referral });
   } catch (e) {
     if (e?.code === 11000) return fail('فيه حساب بالبريد ده، سجّل دخولك', 409);
     throw e;

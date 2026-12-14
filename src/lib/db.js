@@ -5,7 +5,10 @@ import mongoose from 'mongoose';
 mongoose.set('sanitizeFilter', true);
 mongoose.set('strictQuery', true);
 
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/fox_erp';
+const isProd = process.env.NODE_ENV === 'production';
+// الإنتاج: مفيش قاعدة محلية افتراضية، والرابط لازم فيه يوزر وباسورد (قاعدة من غير مصادقة = مفتوحة لأي حد يوصلها).
+const MONGODB_URI = process.env.MONGODB_URI || (isProd ? '' : 'mongodb://127.0.0.1:27017/fox_erp');
+const hasCredentials = /^mongodb(\+srv)?:\/\/[^/@\s]+:[^/@\s]+@/.test(MONGODB_URI);
 
 /**
  * كاش عام لاتصال Mongoose في بيئة التطوير والـ Serverless لمنع تكرار الاتصالات
@@ -20,10 +23,17 @@ export async function connectDB() {
   if (cached.conn) {
     return cached.conn;
   }
+  if (isProd && !hasCredentials) {
+    console.error('[MongoDB] MONGODB_URI ناقص أو من غير يوزر وباسورد: الاتصال مرفوض في الإنتاج');
+    return null;
+  }
 
   if (!cached.promise) {
     const opts = {
       bufferCommands: false,
+      maxPoolSize: 20, // اتصالات متزامنة مع الـ DB (الافتراضي 100 كتير على سيرفر صغير)
+      minPoolSize: 2,
+      socketTimeoutMS: 20000,
       serverSelectionTimeoutMS: 3000, // مهلة 3 ثوانٍ حتى لا يعلق الطلب لو تعذر الاتصال بـ MongoDB
     };
 

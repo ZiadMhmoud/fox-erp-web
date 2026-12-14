@@ -11,10 +11,14 @@ const UserSchema = new mongoose.Schema(
     role: { type: String, enum: ['user', 'admin'], default: 'user' },
     plan: { type: String, default: 'Trial' },
     status: { type: String, default: 'نشط' },
+    tokenVersion: { type: Number, default: 0 }, // بيزيد عند الخروج: يبطّل كل الجلسات القديمة
     lastLoginAt: Date,
   },
   { timestamps: true },
 );
+
+// أدمن واحد فقط على مستوى الـ DB
+UserSchema.index({ role: 1 }, { unique: true, partialFilterExpression: { role: 'admin' } });
 
 // في التطوير الـ HMR بيسيب الموديل القديم متخزّن: بنمسحه عشان تعديلات الـ schema تتطبّق من غير restart
 if (process.env.NODE_ENV !== 'production' && mongoose.models.User) mongoose.deleteModel('User');
