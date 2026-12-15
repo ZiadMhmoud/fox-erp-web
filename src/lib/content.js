@@ -35,7 +35,7 @@ export const PLANS = [
 export const EXTRA_DEVICE = { name: 'جهاز إضافي', month: 100, year: 900, life: 2000 };
 
 export const PLATFORMS = [
-  { icon: 'windows', name: 'Windows', meta: 'Windows 10 / 11 · 64-bit', file: 'Fox-Setup-1.0.9-x64.exe', size: '279 MB', ready: true },
+  { icon: 'windows', name: 'Windows', meta: 'Windows 10 / 11 · 64-bit', file: 'Fox-Setup-1.0.11-x64.exe', size: '279 MB', ready: true },
   { icon: 'linux', name: 'Linux', meta: 'Ubuntu 20.04+ · AppImage', file: 'Fox-1.0.8.AppImage', size: '112 MB', ready: true },
   { icon: 'phone', name: 'الموبايل', meta: 'Android و iOS · تطبيق رفيق', file: 'قريبًا', size: '', ready: false },
 ];
@@ -48,7 +48,8 @@ export const FAQ = [
 ];
 
 export const RELEASES = [
-  { v: '1.0.9', date: '14 ديسمبر 2026', tag: 'الأحدث', items: ['تشفير بيانات القضايا والجلسات والمصروفات في قطاع المحاماة', 'تأمين أقوى لروابط الويب هوك', 'إصلاح شهادة الأمان الذاتية على بعض الأجهزة'] },
+  { v: '1.0.11', date: '15 ديسمبر 2026', tag: 'الأحدث', items: ['فتح صفحة الإعداد الأولي للمستخدمين الجدد بدل شاشة تسجيل الدخول'] },
+  { v: '1.0.9', date: '14 ديسمبر 2026', tag: 'ميزات', items: ['تشفير بيانات القضايا والجلسات والمصروفات في قطاع المحاماة', 'تأمين أقوى لروابط الويب هوك', 'إصلاح شهادة الأمان الذاتية على بعض الأجهزة'] },
   { v: '1.0.8', date: '13 ديسمبر 2026', tag: 'ميزات', items: ['إعادة تصميم صندوق الدليفري', 'تحسينات على قارئ الباركود من الموبايل'] },
   { v: '1.0.7', date: '13 ديسمبر 2026', tag: 'ميزات', items: ['رقم الإصدار ظاهر في شريط الكاشير', 'صفحة التحديثات في القائمة الجانبية'] },
   { v: '1.0.6', date: '13 ديسمبر 2026', tag: 'إصلاحات', items: ['تحسينات في الاستقرار والتغليف'] },

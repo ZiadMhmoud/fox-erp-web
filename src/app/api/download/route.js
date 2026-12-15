@@ -13,7 +13,7 @@ import { latestRelease } from '@/lib/releases';
 import DownloadLog from '@/models/DownloadLog';
 
 const VERSION = '1.0.8';
-const WIN_VERSION = '1.0.9'; // ويندوز اتحدّث قبل لينكس
+const WIN_VERSION = '1.0.11'; // ويندوز اتحدّث قبل لينكس
 const FILES = {
   Windows: { name: `Fox-Setup-${WIN_VERSION}-x64.exe`, env: 'DOWNLOAD_URL_WINDOWS' },
   Linux: { name: `Fox-${VERSION}.AppImage`, env: 'DOWNLOAD_URL_LINUX' },
