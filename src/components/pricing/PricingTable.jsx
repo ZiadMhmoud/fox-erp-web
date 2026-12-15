@@ -121,11 +121,14 @@ export default function PricingTable({ plans = PLANS }) {
   const c = CYCLES[idx];
   const me = useMe();
   const [dl, setDl] = useState({ busy: false, msg: '' });
+  const [plat, setPlat] = useState('Windows'); // لينكس (مش أندرويد) يحمّل نسخة Linux
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { if (/Linux/i.test(navigator.userAgent) && !/Android/i.test(navigator.userAgent)) setPlat('Linux'); }, []);
 
   // مسجّل دخول: التنزيل يبدأ من نفس الصفحة (فحص توافر الملف ثم iframe مخفي، زي صفحة النجاح). التسجيل والحماية في /api/download.
   const startDownload = async () => {
     setDl({ busy: true, msg: '' });
-    const url = '/api/download?platform=Windows';
+    const url = `/api/download?platform=${plat}`;
     try {
       const j = await fetch(`${url}&check=1`).then((r) => r.json());
       if (!j.ok) return setDl({ busy: false, msg: j.error || 'التحميل مش متاح دلوقتي' });
@@ -416,7 +419,7 @@ export default function PricingTable({ plans = PLANS }) {
                     </button>
                   ) : (
                     // غير مسجّل: بيتحوّل للدخول وبيرجع للتنزيل بعدها (الحماية في proxy و requireUser)
-                    <Link href="/download/success?platform=Windows" className="btn btn-primary w-full">
+                    <Link href={`/download/success?platform=${plat}`} className="btn btn-primary w-full">
                       ابدأ تجربتك المجانية
                     </Link>
                   )}
