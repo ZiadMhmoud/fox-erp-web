@@ -7,7 +7,7 @@ import { requireAdmin } from '@/lib/jwt';
 import Notification from '@/models/Notification';
 
 export const metadata = { title: 'الإشعارات', robots: { index: false } };
-const ICON = { signup: 'users', download: 'download', license: 'key', release: 'windows' };
+const ICON = { signup: 'users', login: 'users', download: 'download', license: 'key', release: 'windows' };
 
 async function Notifications() {
   await requireAdmin();
