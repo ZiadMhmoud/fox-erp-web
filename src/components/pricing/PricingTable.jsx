@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { gsap, ScrollTrigger, ready, useMotion } from '@/lib/gsap';
 import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
 import { MOTION, MQ, inlineSign, fmt } from '@/lib/motion';
-import { PLANS, EXTRA_DEVICE, CONTACT } from '@/lib/content';
+import { PLANS, CONTACT } from '@/lib/content';
 import Icon from '@/components/ui/Icon';
 import useMe from '@/components/auth/useMe';
 import Magnetic from '@/components/motion/Magnetic';
@@ -448,24 +448,6 @@ export default function PricingTable({ plans = PLANS }) {
             </div>
           </div>
         ))}
-      </div>
-
-      {/* جهاز إضافي: أيضاً مع حركة RollPrice */}
-      <div
-        data-plan
-        className="card mt-6 flex flex-wrap items-center justify-between gap-4 p-6 text-start"
-      >
-        <div>
-          <h3 className="text-[18px] font-semibold">{EXTRA_DEVICE.name}</h3>
-          <p className="mt-1 text-[13px] text-muted">زوّد أجهزة على اشتراكك بنفس دورة الفوترة.</p>
-        </div>
-        <div className="flex items-end gap-2">
-          <RollPrice
-            value={EXTRA_DEVICE[c.key]}
-            className="text-[36px] font-bold leading-none"
-          />
-          <span className="pb-1 text-[13px] text-muted">جنيه / {c.per}</span>
-        </div>
       </div>
 
       {/* الاشتراك بعد التجربة: فودافون كاش + تأكيد على واتساب، والمفتاح بيوصل على الحساب من الأدمن */}
